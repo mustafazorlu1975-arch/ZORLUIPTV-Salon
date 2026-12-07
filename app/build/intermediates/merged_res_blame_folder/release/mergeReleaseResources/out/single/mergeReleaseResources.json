@@ -1,0 +1,678 @@
+[
+    {
+        "merged": "com.zorlu.salon.app-release-4:/drawable-nodpi_home_symbol_0.png.flat",
+        "source": "com.zorlu.salon.app-main-5:/drawable-nodpi/home_symbol_0.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_refresh.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_refresh.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_search.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_search.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_salon_card_live.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\salon_card_live.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_weather_foreground_cloud.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\weather_foreground_cloud.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_adventure.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_adventure.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_settings_1.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\settings_1.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_lock.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_lock.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_mountain.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_mountain.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_intro_gold_emblem.jpg.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\intro_gold_emblem.jpg"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_stat_art_3.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\stat_art_3.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_movies.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_movies.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_favorite_badge.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\favorite_badge.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_recent.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_recent.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_gear.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_gear.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_settings_card_5.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\settings_card_5.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_favorite_action.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_favorite_action.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_flame.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_flame.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_other.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_other.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_live.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_live.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_wand.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_wand.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_reel.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_reel.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_settings.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_settings.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_horse.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_horse.xml"
+    },
+    {
+        "merged": "com.zorlu.salon.app-release-4:/drawable-nodpi_home_symbol_8.png.flat",
+        "source": "com.zorlu.salon.app-main-5:/drawable-nodpi/home_symbol_8.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_ghost.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_ghost.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_banner.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\banner.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_salon_card_movies.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\salon_card_movies.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_drama.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_drama.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_action.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_action.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_settings_0.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\settings_0.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\raw_intro.mp4.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\raw\\intro.mp4"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_thriller.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_thriller.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_settings_card_6.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\settings_card_6.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_stat_art_4.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\stat_art_4.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_weather_scene_reference.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\weather_scene_reference.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_local.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_local.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_quick_profile.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\quick_profile.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_other.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_other.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_guide.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_guide.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_dashboard_series_medal.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\dashboard_series_medal.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_replay.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_replay.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_weather_cloudscape.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\weather_cloudscape.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_quick_exit.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\quick_exit.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_player_pip.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\player_pip.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_search.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_search.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_cuffs.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_cuffs.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_settings.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_settings.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_monitor.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_monitor.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_western.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_western.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_history.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_history.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_stat_4.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_stat_4.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_history.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_history.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_series_episode_emblem.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\series_episode_emblem.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_romcom.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_romcom.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_settings_card_7.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\settings_card_7.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_all_channels.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_all_channels.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_heart.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_heart.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_settings_2.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\settings_2.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_launcher_blue.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\launcher_blue.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_horror.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_horror.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_sports.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_sports.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_local.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_local.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_mask.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_mask.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_music.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_music.png"
+    },
+    {
+        "merged": "com.zorlu.salon.app-release-4:/drawable-nodpi_home_symbol_1.png.flat",
+        "source": "com.zorlu.salon.app-main-5:/drawable-nodpi/home_symbol_1.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\raw_intro_portrait.mp4.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\raw\\intro_portrait.mp4"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_user.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_user.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_exit.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_exit.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_settings_5.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\settings_5.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\xml_update_paths.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\xml\\update_paths.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_quick_refresh.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\quick_refresh.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_crime.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_crime.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_stat_art_5.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\stat_art_5.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_national.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_national.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_adventure.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_adventure.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_western.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_western.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_drama.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_drama.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_logo.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\logo.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_settings_card_4.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\settings_card_4.png"
+    },
+    {
+        "merged": "com.zorlu.salon.app-release-4:/drawable-nodpi_home_symbol_7.png.flat",
+        "source": "com.zorlu.salon.app-main-5:/drawable-nodpi/home_symbol_7.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_stat_1.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_stat_1.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_documentary.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_documentary.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_series.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_series.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_settings.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_settings.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_stat_art_2.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\stat_art_2.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_stat_2.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_stat_2.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_action.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_action.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_player_lock.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\player_lock.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_settings_card_1.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\settings_card_1.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_users.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_users.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_recent.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_recent.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_news.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_news.png"
+    },
+    {
+        "merged": "com.zorlu.salon.app-release-4:/drawable-nodpi_home_symbol_4.png.flat",
+        "source": "com.zorlu.salon.app-main-5:/drawable-nodpi/home_symbol_4.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_quick_downloads.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\quick_downloads.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_all_movies.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_all_movies.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_brand.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_brand.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_quick_switch.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\quick_switch.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_search.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_search.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_atom.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_atom.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_dashboard_series_logo.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\dashboard_series_logo.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_multi.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_multi.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_player_scale.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\player_scale.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_settings_4.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\settings_4.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_pulse.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_pulse.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_settings_card_2.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\settings_card_2.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_music.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_music.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_kids.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_kids.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_aspect.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_aspect.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_all_series.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_all_series.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_stat_art_0.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\stat_art_0.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_player_cast.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\player_cast.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_stat_3.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_stat_3.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_dashboard_series.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_dashboard_series.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_favorites.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_favorites.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_scifi.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_scifi.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_settings_3.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\settings_3.xml"
+    },
+    {
+        "merged": "com.zorlu.salon.app-release-4:/drawable-nodpi_home_symbol_5.png.flat",
+        "source": "com.zorlu.salon.app-main-5:/drawable-nodpi/home_symbol_5.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_info.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_info.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_documentary.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_documentary.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_animation.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_animation.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_dashboard_art.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\dashboard_art.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_news.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_news.png"
+    },
+    {
+        "merged": "com.zorlu.salon.app-release-4:/drawable-nodpi_home_symbol_2.png.flat",
+        "source": "com.zorlu.salon.app-main-5:/drawable-nodpi/home_symbol_2.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_brand_gold_card.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\brand_gold_card.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_stat_art_1.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\stat_art_1.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_settings_card_3.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\settings_card_3.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_kids.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_kids.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_live.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_live.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_family.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_family.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_romcom.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_romcom.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_national.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_national.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_intro_blue.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\intro_blue.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_landmark.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_landmark.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_grid.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_grid.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_quick_settings.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\quick_settings.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_series.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_series.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_tv.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_tv.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_movies.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_movies.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_stat_0.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_stat_0.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_thriller.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_thriller.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_settings_card_0.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\settings_card_0.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_player_language.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\player_language.xml"
+    },
+    {
+        "merged": "com.zorlu.salon.app-release-4:/drawable-nodpi_home_symbol_6.png.flat",
+        "source": "com.zorlu.salon.app-main-5:/drawable-nodpi/home_symbol_6.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_horror.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_horror.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_player_subtitles.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\player_subtitles.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_player_switch.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\player_switch.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_quick_help.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\quick_help.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_all_channels.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_all_channels.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_favorites.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_favorites.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_crime.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_crime.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_family.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_family.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_time.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_time.png"
+    },
+    {
+        "merged": "com.zorlu.salon.app-release-4:/drawable-nodpi_home_symbol_3.png.flat",
+        "source": "com.zorlu.salon.app-main-5:/drawable-nodpi/home_symbol_3.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_plaque_stat_5.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\plaque_stat_5.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_salon_card_series.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\salon_card_series.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_sports.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_sports.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_device_phone.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\device_phone.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_scifi.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_scifi.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\raw_intro_sound.wav.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\raw\\intro_sound.wav"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_animation.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_animation.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\layout_live_preview_player.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\layout\\live_preview_player.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_search.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_search.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_quick_recordings.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\quick_recordings.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_film_clapper.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\film_clapper.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable_player_rotate.xml.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable\\player_rotate.xml"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_dashboard_episodes.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\dashboard_episodes.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_tile_fantasy.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\tile_fantasy.png"
+    },
+    {
+        "merged": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-release-4:\\drawable-nodpi_badge_fantasy.png.flat",
+        "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\daemon\\8.7\\com.zorlu.salon.app-main-5:\\drawable-nodpi\\badge_fantasy.png"
+    }
+]

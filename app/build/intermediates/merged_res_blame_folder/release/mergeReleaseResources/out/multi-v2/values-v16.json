@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.zorlu.salon.app-mergeReleaseResources-2:/values-v16/values-v16.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-gradle\\caches\\transforms-4\\1803a55c9ca77db7c9ae85a64bcade31\\transformed\\core-1.8.0\\res\\values-v16\\values-v16.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "65",
+                        "endOffsets": "116"
+                    }
+                }
+            ]
+        }
+    ]
+}

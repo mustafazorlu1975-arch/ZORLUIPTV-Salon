@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "installedAt": "2026-12-07T22:40:36.099Z",
+  "files": {
+    "C:\\Users\\zorlu\\Documents\\Codex\\2026-11-30\\gmail-plugin-gmail-openai-curated-remote-6\\work\\salon-panels-450\\.claude\\settings.json": {
+      "plugins": [
+        "ruflo-mods@ruflo",
+        "ruflo-swarm@ruflo",
+        "ruflo-console@ruflo",
+        "ruflo-protector@ruflo"
+      ],
+      "marketplace": true,
+      "env": true,
+      "claudeInstalled": [
+        "ruflo-mods@ruflo",
+        "ruflo-swarm@ruflo",
+        "ruflo-console@ruflo",
+        "ruflo-protector@ruflo"
+      ]
+    }
+  }
+}

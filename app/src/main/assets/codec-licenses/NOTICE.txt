@@ -1,0 +1,21 @@
+AndroidX Media3 decoder extensions (Apache License 2.0)
+https://github.com/androidx/media/tree/1.9.0/libraries
+
+dav1d (BSD 2-Clause) supplies AV1 decoding.
+https://code.videolan.org/videolan/dav1d
+The Media3 1.9.0 Android wrapper is built from the upstream decoder_av1 module.
+AAR and build instructions:
+https://github.com/usmanec/dddplayer/tree/5a8a4b58c4c9c2a2a42fb9ef25f1182f076343da/app/libs
+AAR SHA-256: 10558beba7840828d8abd2fb40b9dd5e42a73c2560889105a6c0ad2199ab605f
+
+FFmpeg audio software decoding is provided by
+org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1.
+Source and build configuration:
+https://github.com/jellyfin/jellyfin-androidx-media/tree/v1.9.0%2B1
+https://github.com/FFmpeg/FFmpeg
+
+libvpx 1.15.2 supplies VP9 software decoding.
+https://github.com/webmproject/libvpx/tree/v1.15.2
+The Android wrapper is built from the AndroidX Media3 1.9.0 VP9 module
+using Android NDK r27c for armeabi-v7a and arm64-v8a.
+https://github.com/androidx/media/blob/1.9.0/libraries/decoder_vp9/README.md

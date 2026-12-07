@@ -1,0 +1,314 @@
+-- Merging decision tree log ---
+provider#com.zorlu.salon.SalonRecordingProvider
+INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:24:5-165
+	android:grantUriPermissions
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:24:129-163
+	android:authorities
+		INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:24:54-103
+	android:exported
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:24:104-128
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:24:15-53
+provider#androidx.core.content.FileProvider
+INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:25:5-28:16
+	android:grantUriPermissions
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:26:34-68
+	android:authorities
+		INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:25:65-111
+	android:exported
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:26:9-33
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:25:15-64
+manifest
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:1:1-38:12
+INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:1:1-38:12
+INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:1:1-38:12
+INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:1:1-38:12
+MERGED from [media3-1.9.0-dav1d.aar] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\3db391c2e5a3911b738fe16b236b64e5\transformed\media3-1.9.0-dav1d\AndroidManifest.xml:17:1-22:12
+MERGED from [media3-1.9.0-libvpx.aar] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\e7b94abbddcd1e6ea3e573f7a9aeea6a\transformed\media3-1.9.0-libvpx\AndroidManifest.xml:17:1-50
+MERGED from [org.videolan.android:libvlc-all:3.6.5] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\cfad4acb59774a4d4d756fe9561aea83\transformed\libvlc-all-3.6.5\AndroidManifest.xml:2:1-9:12
+MERGED from [androidx.media3:media3-ui:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f3419a18dcc24bd6932f4c85d0f1573d\transformed\media3-ui-1.9.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-extractor:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\36e44ec71cee1256df683bc1c0bf9f76\transformed\media3-extractor-1.9.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-container:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\0d45009489e61f200caae0cce23c09aa\transformed\media3-container-1.9.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-datasource:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\272a6174625c6ddbf71aa3560b4af222\transformed\media3-datasource-1.9.0\AndroidManifest.xml:17:1-22:12
+MERGED from [org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\0dd9567fe7b17419cf677ba1fc5d1558\transformed\media3-ffmpeg-decoder-1.9.0+1\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-decoder:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\0b7ab9ae66f4eae2b49a22705d8beed9\transformed\media3-decoder-1.9.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-database:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\69adefc01283a0892ffd679b12bd3250\transformed\media3-database-1.9.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-common:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f0344239e9235d1e571f0209ca9788f3\transformed\media3-common-1.9.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.media3:media3-exoplayer-hls:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\b1ee65b3ceebbfabf98d1ba715073cc8\transformed\media3-exoplayer-hls-1.9.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media3:media3-exoplayer:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ae8f2a5e4e161100d5942c02a8a44b8c\transformed\media3-exoplayer-1.9.0\AndroidManifest.xml:17:1-25:12
+MERGED from [androidx.legacy:legacy-support-v4:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\9761d44407973bf7b1f2a41b485c4349\transformed\legacy-support-v4-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.recyclerview:recyclerview:1.3.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f7a96b30b6f6928080124acd44fa5e11\transformed\recyclerview-1.3.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.media:media:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\25bab92480508861e518fe25fd22705a\transformed\media-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.fragment:fragment:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\4228690359aeb62437a87e667f1a5492\transformed\fragment-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.legacy:legacy-support-core-ui:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\cd73c4797e4fe60f81c60806477d1eb2\transformed\legacy-support-core-ui-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\4e2e27fcc1c1d6c6d75d8ece4025d999\transformed\legacy-support-core-utils-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.viewpager:viewpager:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\2a55ced7652c9031335aa98e1b582486\transformed\viewpager-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\36ff67ffd3bf0fc3ef3757434d71f077\transformed\coordinatorlayout-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.drawerlayout:drawerlayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\6119783756442db04bb3d0c3cc0089e0\transformed\drawerlayout-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.slidingpanelayout:slidingpanelayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f92420cf6948be9fb04b8a86ac28604d\transformed\slidingpanelayout-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.customview:customview:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\9b0f83992d8b8166c8a566a2d687d8bb\transformed\customview-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.loader:loader:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\e9da01a62769c00a0d9ff298612308ba\transformed\loader-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.swiperefreshlayout:swiperefreshlayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\a83641964c322b753bba2ccad64a66e2\transformed\swiperefreshlayout-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.asynclayoutinflater:asynclayoutinflater:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\72aca3c227cb4a2b29415e07b430df04\transformed\asynclayoutinflater-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\7a98284a512a3003860f53e65539b0bd\transformed\customview-poolingcontainer-1.0.0\AndroidManifest.xml:17:1-23:12
+MERGED from [androidx.core:core-ktx:1.5.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\680aa9f787b25453ce2555e051f8441f\transformed\core-ktx-1.5.0\AndroidManifest.xml:2:1-9:12
+MERGED from [androidx.core:core:1.8.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\1803a55c9ca77db7c9ae85a64bcade31\transformed\core-1.8.0\AndroidManifest.xml:17:1-26:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\df8ee33bff6ab472270ae836a2eafbd7\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.exifinterface:exifinterface:1.3.6] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ef9ade2a3f5843d9e34552a669349fe3\transformed\exifinterface-1.3.6\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.3.1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\2bbbe2b9d4a223f5f7968cb59eb7c39f\transformed\lifecycle-runtime-2.3.1\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.documentfile:documentfile:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\43f8650f84530763e8c93b23fbfb1be5\transformed\documentfile-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\bc56f92ea9db99d0698947cf7f11a5b5\transformed\localbroadcastmanager-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.print:print:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\081639e6415eef46e94f9d182f56edd3\transformed\print-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\d5c0d8e71b378c906c2f2ae16db88e92\transformed\interpolator-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\5ca159693fef12e2372ef407d527bcac\transformed\cursoradapter-1.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\7f751084e62a4e97b9f7229e2c063a17\transformed\lifecycle-viewmodel-2.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\53861b2f15c95a9e81d361f90165fab3\transformed\lifecycle-livedata-2.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\a20692f2676b1aa29910c0e66d3bd233\transformed\lifecycle-livedata-core-2.0.0\AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.arch.core:core-runtime:2.1.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\bf0ce2bcebee6ae83cccbc616cc50ae8\transformed\core-runtime-2.1.0\AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.annotation:annotation-experimental:1.3.1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\088283e75d813822adc7c04b858f68ad\transformed\annotation-experimental-1.3.1\AndroidManifest.xml:17:1-22:12
+	package
+		INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml
+	android:versionName
+		INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml
+	xmlns:tools
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:2:5-51
+	android:versionCode
+		INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml
+	xmlns:android
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:1:11-69
+uses-permission#android.permission.INTERNET
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:3:3-64
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:3:20-62
+uses-permission#android.permission.ACCESS_COARSE_LOCATION
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:4:3-78
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:4:20-76
+uses-permission#android.permission.REQUEST_INSTALL_PACKAGES
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:5:3-80
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:5:20-78
+uses-permission#android.permission.RECORD_AUDIO
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:6:3-68
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:6:20-66
+uses-permission#android.permission.MODIFY_AUDIO_SETTINGS
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:7:3-77
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:7:20-75
+uses-permission#android.permission.FOREGROUND_SERVICE
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:8:3-74
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:8:20-72
+uses-permission#android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:9:3-91
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:9:20-89
+uses-permission#android.permission.READ_PHONE_STATE
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:11:3-92
+	tools:node
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:11:71-90
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:11:20-70
+uses-permission#android.permission.READ_EXTERNAL_STORAGE
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:12:3-97
+	tools:node
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:12:76-95
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:12:20-75
+uses-permission#android.permission.WRITE_EXTERNAL_STORAGE
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:13:3-98
+	tools:node
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:13:77-96
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:13:20-76
+uses-feature#android.software.leanback
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:14:3-84
+	android:required
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:14:58-82
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:14:17-57
+uses-feature#android.hardware.touchscreen
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:15:3-87
+	android:required
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:15:61-85
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:15:17-60
+queries
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:16:3-21:13
+intent#action:name:android.intent.action.VIEW+data:mimeType:video/*
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:17:5-20:14
+action#android.intent.action.VIEW
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:18:7-58
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:18:15-56
+data
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:19:7-41
+	android:mimeType
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:19:13-39
+application
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:22:3-37:17
+INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:22:3-37:17
+MERGED from [androidx.core:core:1.8.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\1803a55c9ca77db7c9ae85a64bcade31\transformed\core-1.8.0\AndroidManifest.xml:24:5-89
+MERGED from [androidx.core:core:1.8.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\1803a55c9ca77db7c9ae85a64bcade31\transformed\core-1.8.0\AndroidManifest.xml:24:5-89
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\df8ee33bff6ab472270ae836a2eafbd7\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\df8ee33bff6ab472270ae836a2eafbd7\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:24:5-25:19
+	android:extractNativeLibs
+		INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.8.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\1803a55c9ca77db7c9ae85a64bcade31\transformed\core-1.8.0\AndroidManifest.xml:24:18-86
+	android:label
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:22:16-52
+	android:icon
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:23:7-45
+	android:allowBackup
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:22:53-80
+	android:banner
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:23:46-79
+	android:theme
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:23:80-137
+	android:usesCleartextTraffic
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:22:81-116
+service#com.zorlu.salon.SalonRecording
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:29:5-119
+	android:exported
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:29:45-69
+	android:foregroundServiceType
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:29:70-117
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:29:14-44
+activity#com.zorlu.salon.SalonActivity
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:30:5-36:16
+	android:exported
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:30:45-68
+	android:supportsPictureInPicture
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:30:69-108
+	android:configChanges
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:30:109-202
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:30:15-44
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER+category:name:android.intent.category.LEANBACK_LAUNCHER
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:31:7-35:23
+action#android.intent.action.MAIN
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:32:9-60
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:32:17-58
+category#android.intent.category.LEANBACK_LAUNCHER
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:33:9-77
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:33:19-75
+category#android.intent.category.LAUNCHER
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:34:9-68
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:34:19-66
+meta-data#android.support.FILE_PROVIDER_PATHS
+ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:27:7-107
+	android:resource
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:27:69-105
+	android:name
+		ADDED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:27:18-68
+uses-sdk
+INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml
+INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml
+MERGED from [media3-1.9.0-dav1d.aar] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\3db391c2e5a3911b738fe16b236b64e5\transformed\media3-1.9.0-dav1d\AndroidManifest.xml:20:5-44
+MERGED from [media3-1.9.0-dav1d.aar] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\3db391c2e5a3911b738fe16b236b64e5\transformed\media3-1.9.0-dav1d\AndroidManifest.xml:20:5-44
+MERGED from [org.videolan.android:libvlc-all:3.6.5] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\cfad4acb59774a4d4d756fe9561aea83\transformed\libvlc-all-3.6.5\AndroidManifest.xml:7:5-44
+MERGED from [org.videolan.android:libvlc-all:3.6.5] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\cfad4acb59774a4d4d756fe9561aea83\transformed\libvlc-all-3.6.5\AndroidManifest.xml:7:5-44
+MERGED from [androidx.media3:media3-ui:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f3419a18dcc24bd6932f4c85d0f1573d\transformed\media3-ui-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-ui:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f3419a18dcc24bd6932f4c85d0f1573d\transformed\media3-ui-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-extractor:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\36e44ec71cee1256df683bc1c0bf9f76\transformed\media3-extractor-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-extractor:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\36e44ec71cee1256df683bc1c0bf9f76\transformed\media3-extractor-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-container:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\0d45009489e61f200caae0cce23c09aa\transformed\media3-container-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-container:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\0d45009489e61f200caae0cce23c09aa\transformed\media3-container-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-datasource:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\272a6174625c6ddbf71aa3560b4af222\transformed\media3-datasource-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-datasource:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\272a6174625c6ddbf71aa3560b4af222\transformed\media3-datasource-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\0dd9567fe7b17419cf677ba1fc5d1558\transformed\media3-ffmpeg-decoder-1.9.0+1\AndroidManifest.xml:20:5-44
+MERGED from [org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\0dd9567fe7b17419cf677ba1fc5d1558\transformed\media3-ffmpeg-decoder-1.9.0+1\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-decoder:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\0b7ab9ae66f4eae2b49a22705d8beed9\transformed\media3-decoder-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-decoder:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\0b7ab9ae66f4eae2b49a22705d8beed9\transformed\media3-decoder-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-database:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\69adefc01283a0892ffd679b12bd3250\transformed\media3-database-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-database:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\69adefc01283a0892ffd679b12bd3250\transformed\media3-database-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-common:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f0344239e9235d1e571f0209ca9788f3\transformed\media3-common-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-common:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f0344239e9235d1e571f0209ca9788f3\transformed\media3-common-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer-hls:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\b1ee65b3ceebbfabf98d1ba715073cc8\transformed\media3-exoplayer-hls-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer-hls:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\b1ee65b3ceebbfabf98d1ba715073cc8\transformed\media3-exoplayer-hls-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ae8f2a5e4e161100d5942c02a8a44b8c\transformed\media3-exoplayer-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media3:media3-exoplayer:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ae8f2a5e4e161100d5942c02a8a44b8c\transformed\media3-exoplayer-1.9.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-v4:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\9761d44407973bf7b1f2a41b485c4349\transformed\legacy-support-v4-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-v4:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\9761d44407973bf7b1f2a41b485c4349\transformed\legacy-support-v4-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.3.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f7a96b30b6f6928080124acd44fa5e11\transformed\recyclerview-1.3.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.3.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f7a96b30b6f6928080124acd44fa5e11\transformed\recyclerview-1.3.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media:media:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\25bab92480508861e518fe25fd22705a\transformed\media-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.media:media:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\25bab92480508861e518fe25fd22705a\transformed\media-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.fragment:fragment:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\4228690359aeb62437a87e667f1a5492\transformed\fragment-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.fragment:fragment:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\4228690359aeb62437a87e667f1a5492\transformed\fragment-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-ui:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\cd73c4797e4fe60f81c60806477d1eb2\transformed\legacy-support-core-ui-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-ui:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\cd73c4797e4fe60f81c60806477d1eb2\transformed\legacy-support-core-ui-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\4e2e27fcc1c1d6c6d75d8ece4025d999\transformed\legacy-support-core-utils-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\4e2e27fcc1c1d6c6d75d8ece4025d999\transformed\legacy-support-core-utils-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\2a55ced7652c9031335aa98e1b582486\transformed\viewpager-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\2a55ced7652c9031335aa98e1b582486\transformed\viewpager-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\36ff67ffd3bf0fc3ef3757434d71f077\transformed\coordinatorlayout-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\36ff67ffd3bf0fc3ef3757434d71f077\transformed\coordinatorlayout-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.drawerlayout:drawerlayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\6119783756442db04bb3d0c3cc0089e0\transformed\drawerlayout-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.drawerlayout:drawerlayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\6119783756442db04bb3d0c3cc0089e0\transformed\drawerlayout-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.slidingpanelayout:slidingpanelayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f92420cf6948be9fb04b8a86ac28604d\transformed\slidingpanelayout-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.slidingpanelayout:slidingpanelayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f92420cf6948be9fb04b8a86ac28604d\transformed\slidingpanelayout-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\9b0f83992d8b8166c8a566a2d687d8bb\transformed\customview-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\9b0f83992d8b8166c8a566a2d687d8bb\transformed\customview-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\e9da01a62769c00a0d9ff298612308ba\transformed\loader-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\e9da01a62769c00a0d9ff298612308ba\transformed\loader-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.swiperefreshlayout:swiperefreshlayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\a83641964c322b753bba2ccad64a66e2\transformed\swiperefreshlayout-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.swiperefreshlayout:swiperefreshlayout:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\a83641964c322b753bba2ccad64a66e2\transformed\swiperefreshlayout-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.asynclayoutinflater:asynclayoutinflater:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\72aca3c227cb4a2b29415e07b430df04\transformed\asynclayoutinflater-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.asynclayoutinflater:asynclayoutinflater:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\72aca3c227cb4a2b29415e07b430df04\transformed\asynclayoutinflater-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\7a98284a512a3003860f53e65539b0bd\transformed\customview-poolingcontainer-1.0.0\AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\7a98284a512a3003860f53e65539b0bd\transformed\customview-poolingcontainer-1.0.0\AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.core:core-ktx:1.5.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\680aa9f787b25453ce2555e051f8441f\transformed\core-ktx-1.5.0\AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.core:core-ktx:1.5.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\680aa9f787b25453ce2555e051f8441f\transformed\core-ktx-1.5.0\AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.core:core:1.8.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\1803a55c9ca77db7c9ae85a64bcade31\transformed\core-1.8.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core:1.8.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\1803a55c9ca77db7c9ae85a64bcade31\transformed\core-1.8.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\df8ee33bff6ab472270ae836a2eafbd7\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\df8ee33bff6ab472270ae836a2eafbd7\transformed\versionedparcelable-1.1.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.6] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ef9ade2a3f5843d9e34552a669349fe3\transformed\exifinterface-1.3.6\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.6] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ef9ade2a3f5843d9e34552a669349fe3\transformed\exifinterface-1.3.6\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.3.1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\2bbbe2b9d4a223f5f7968cb59eb7c39f\transformed\lifecycle-runtime-2.3.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.3.1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\2bbbe2b9d4a223f5f7968cb59eb7c39f\transformed\lifecycle-runtime-2.3.1\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.documentfile:documentfile:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\43f8650f84530763e8c93b23fbfb1be5\transformed\documentfile-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.documentfile:documentfile:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\43f8650f84530763e8c93b23fbfb1be5\transformed\documentfile-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\bc56f92ea9db99d0698947cf7f11a5b5\transformed\localbroadcastmanager-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\bc56f92ea9db99d0698947cf7f11a5b5\transformed\localbroadcastmanager-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.print:print:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\081639e6415eef46e94f9d182f56edd3\transformed\print-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.print:print:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\081639e6415eef46e94f9d182f56edd3\transformed\print-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\d5c0d8e71b378c906c2f2ae16db88e92\transformed\interpolator-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\d5c0d8e71b378c906c2f2ae16db88e92\transformed\interpolator-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\5ca159693fef12e2372ef407d527bcac\transformed\cursoradapter-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\5ca159693fef12e2372ef407d527bcac\transformed\cursoradapter-1.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\7f751084e62a4e97b9f7229e2c063a17\transformed\lifecycle-viewmodel-2.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\7f751084e62a4e97b9f7229e2c063a17\transformed\lifecycle-viewmodel-2.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\53861b2f15c95a9e81d361f90165fab3\transformed\lifecycle-livedata-2.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\53861b2f15c95a9e81d361f90165fab3\transformed\lifecycle-livedata-2.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\a20692f2676b1aa29910c0e66d3bd233\transformed\lifecycle-livedata-core-2.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.0.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\a20692f2676b1aa29910c0e66d3bd233\transformed\lifecycle-livedata-core-2.0.0\AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.1.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\bf0ce2bcebee6ae83cccbc616cc50ae8\transformed\core-runtime-2.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.1.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\bf0ce2bcebee6ae83cccbc616cc50ae8\transformed\core-runtime-2.1.0\AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.annotation:annotation-experimental:1.3.1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\088283e75d813822adc7c04b858f68ad\transformed\annotation-experimental-1.3.1\AndroidManifest.xml:20:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.3.1] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\088283e75d813822adc7c04b858f68ad\transformed\annotation-experimental-1.3.1\AndroidManifest.xml:20:5-44
+	android:targetSdkVersion
+		INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml
+uses-permission#android.permission.ACCESS_NETWORK_STATE
+ADDED from [androidx.media3:media3-common:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f0344239e9235d1e571f0209ca9788f3\transformed\media3-common-1.9.0\AndroidManifest.xml:22:5-79
+MERGED from [androidx.media3:media3-exoplayer:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ae8f2a5e4e161100d5942c02a8a44b8c\transformed\media3-exoplayer-1.9.0\AndroidManifest.xml:22:5-79
+MERGED from [androidx.media3:media3-exoplayer:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ae8f2a5e4e161100d5942c02a8a44b8c\transformed\media3-exoplayer-1.9.0\AndroidManifest.xml:22:5-79
+	android:name
+		ADDED from [androidx.media3:media3-common:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f0344239e9235d1e571f0209ca9788f3\transformed\media3-common-1.9.0\AndroidManifest.xml:22:22-76
+uses-permission#android.permission.WAKE_LOCK
+ADDED from [androidx.media3:media3-exoplayer:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ae8f2a5e4e161100d5942c02a8a44b8c\transformed\media3-exoplayer-1.9.0\AndroidManifest.xml:23:5-68
+	android:name
+		ADDED from [androidx.media3:media3-exoplayer:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ae8f2a5e4e161100d5942c02a8a44b8c\transformed\media3-exoplayer-1.9.0\AndroidManifest.xml:23:22-65

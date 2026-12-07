@@ -1,0 +1,145 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.zorlu.salon.next"
+4    android:versionCode="44"
+5    android:versionName="4.4.9" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:3:3-64
+11-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:3:20-62
+12    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+12-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:4:3-78
+12-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:4:20-76
+13    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+13-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:5:3-80
+13-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:5:20-78
+14    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+14-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:6:3-68
+14-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:6:20-66
+15    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+15-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:7:3-77
+15-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:7:20-75
+16    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+16-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:8:3-74
+16-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:8:20-72
+17    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+17-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:9:3-91
+17-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:9:20-89
+18
+19    <uses-feature
+19-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:14:3-84
+20        android:name="android.software.leanback"
+20-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:14:17-57
+21        android:required="false" />
+21-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:14:58-82
+22    <uses-feature
+22-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:15:3-87
+23        android:name="android.hardware.touchscreen"
+23-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:15:17-60
+24        android:required="false" />
+24-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:15:61-85
+25
+26    <queries>
+26-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:16:3-21:13
+27        <intent>
+27-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:17:5-20:14
+28            <action android:name="android.intent.action.VIEW" />
+28-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:18:7-58
+28-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:18:15-56
+29
+30            <data android:mimeType="video/*" />
+30-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:19:7-41
+30-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:19:13-39
+31        </intent>
+32    </queries>
+33
+34    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+34-->[androidx.media3:media3-common:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f0344239e9235d1e571f0209ca9788f3\transformed\media3-common-1.9.0\AndroidManifest.xml:22:5-79
+34-->[androidx.media3:media3-common:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\f0344239e9235d1e571f0209ca9788f3\transformed\media3-common-1.9.0\AndroidManifest.xml:22:22-76
+35    <uses-permission android:name="android.permission.WAKE_LOCK" />
+35-->[androidx.media3:media3-exoplayer:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ae8f2a5e4e161100d5942c02a8a44b8c\transformed\media3-exoplayer-1.9.0\AndroidManifest.xml:23:5-68
+35-->[androidx.media3:media3-exoplayer:1.9.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\ae8f2a5e4e161100d5942c02a8a44b8c\transformed\media3-exoplayer-1.9.0\AndroidManifest.xml:23:22-65
+36
+37    <application
+37-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:22:3-37:17
+38        android:allowBackup="false"
+38-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:22:53-80
+39        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+39-->[androidx.core:core:1.8.0] C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-gradle\caches\transforms-4\1803a55c9ca77db7c9ae85a64bcade31\transformed\core-1.8.0\AndroidManifest.xml:24:18-86
+40        android:banner="@drawable/banner"
+40-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:23:46-79
+41        android:extractNativeLibs="false"
+42        android:icon="@drawable/launcher_blue"
+42-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:23:7-45
+43        android:label="ZORLUIPTV Salon Yeni"
+43-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:22:16-52
+44        android:theme="@android:style/Theme.Material.NoActionBar"
+44-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:23:80-137
+45        android:usesCleartextTraffic="true" >
+45-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:22:81-116
+46        <provider
+47            android:name="com.zorlu.salon.SalonRecordingProvider"
+47-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:24:15-53
+48            android:authorities="com.zorlu.salon.next.recordings"
+48-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:24:54-103
+49            android:exported="false"
+49-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:24:104-128
+50            android:grantUriPermissions="true" />
+50-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:24:129-163
+51        <provider
+52            android:name="androidx.core.content.FileProvider"
+52-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:25:15-64
+53            android:authorities="com.zorlu.salon.next.updates"
+53-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:25:65-111
+54            android:exported="false"
+54-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:26:9-33
+55            android:grantUriPermissions="true" >
+55-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:26:34-68
+56            <meta-data
+56-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:27:7-107
+57                android:name="android.support.FILE_PROVIDER_PATHS"
+57-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:27:18-68
+58                android:resource="@xml/update_paths" />
+58-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:27:69-105
+59        </provider>
+60
+61        <service
+61-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:29:5-119
+62            android:name="com.zorlu.salon.SalonRecording"
+62-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:29:14-44
+63            android:exported="false"
+63-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:29:45-69
+64            android:foregroundServiceType="mediaProjection" />
+64-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:29:70-117
+65
+66        <activity
+66-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:30:5-36:16
+67            android:name="com.zorlu.salon.SalonActivity"
+67-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:30:15-44
+68            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+68-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:30:109-202
+69            android:exported="true"
+69-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:30:45-68
+70            android:supportsPictureInPicture="true" >
+70-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:30:69-108
+71            <intent-filter>
+71-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:31:7-35:23
+72                <action android:name="android.intent.action.MAIN" />
+72-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:32:9-60
+72-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:32:17-58
+73
+74                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+74-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:33:9-77
+74-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:33:19-75
+75                <category android:name="android.intent.category.LAUNCHER" />
+75-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:34:9-68
+75-->C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app\src\main\AndroidManifest.xml:34:19-66
+76            </intent-filter>
+77        </activity>
+78    </application>
+79
+80</manifest>

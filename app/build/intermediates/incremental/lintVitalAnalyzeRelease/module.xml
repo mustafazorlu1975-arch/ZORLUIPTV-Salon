@@ -1,0 +1,19 @@
+<lint-module
+    format="1"
+    dir="C:\Users\zorlu\Documents\Codex\2026-11-30\gmail-plugin-gmail-openai-curated-remote-6\work\salon-panels-450\app"
+    name=":app"
+    type="APP"
+    maven="ZORLUIPTV Salon:app:unspecified"
+    agpVersion="8.5.2"
+    buildFolder="build"
+    bootClassPath="C:\Users\zorlu\Documents\Codex\work\android-tools\platforms\android-35\android.jar;C:\Users\zorlu\Documents\Codex\work\android-tools\build-tools\34.0.0\core-lambda-stubs.jar"
+    javaSourceLevel="17"
+    compileTarget="android-35"
+    neverShrinking="true">
+  <lintOptions
+      abortOnError="true"
+      absolutePaths="true"
+      checkReleaseBuilds="true"
+      explainIssues="true"/>
+  <variant name="release"/>
+</lint-module>
