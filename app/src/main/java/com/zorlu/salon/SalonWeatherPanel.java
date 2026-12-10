@@ -6,6 +6,7 @@ import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
@@ -23,6 +24,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -32,7 +36,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Ana ekran paneli: saat, tarih, şehir, sıcaklık, 3 günlük tahmin.
+ * Ana ekran paneli: saat, tarih, şehir, sıcaklık ve yedi günlük tahmin.
  * Arka plan havaya göre değişir ve hareket eder (güneş, ay, bulut, yağmur, kar, sis, fırtına).
  * Hava verisi Open-Meteo'dan gelir (anahtar gerekmez). Konum şu anahtarlardan okunur:
  * wxCity, wxLat, wxLon (varsayılan Elazığ).
@@ -41,6 +45,7 @@ public class SalonWeatherPanel extends View {
     private static final int CLEAR = 0, PARTLY = 1, CLOUDY = 2, FOG = 3, RAIN = 4, SNOW = 5, STORM = 6;
     private static final long REFRESH_MS = 30 * 60 * 1000L, RETRY_MS = 60 * 1000L;
     private static final int PARTICLES = 36;
+    private static final int FORECAST_DAYS = 7;
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "SalonWeather");
         t.setDaemon(true);
@@ -50,7 +55,7 @@ public class SalonWeatherPanel extends View {
     private final SharedPreferences prefs;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final float density;
-    private final android.graphics.Bitmap cloudscape,foregroundCloud,sceneReference;
+    private final android.graphics.Bitmap foregroundCloud;
     private final android.graphics.Bitmap[] weatherScenes=new android.graphics.Bitmap[8];
     private static final int[] WEATHER_SCENE_IDS={R.drawable.weather_scene_0,R.drawable.weather_scene_1,
         R.drawable.weather_scene_2,R.drawable.weather_scene_3,R.drawable.weather_scene_4,
@@ -73,15 +78,15 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
     return android.graphics.BitmapFactory.decodeResource(res, resId, opts);
 }
     private final Paint backgroundArt=new Paint(Paint.FILTER_BITMAP_FLAG);
-    private final android.graphics.Rect sceneryCrop=new android.graphics.Rect();
     private final android.graphics.RectF sceneryBounds=new android.graphics.RectF();
     private final Paint art=new Paint(Paint.FILTER_BITMAP_FLAG);
     private final RectF cloudTarget=new RectF();
-    private final Paint cloudMask=new Paint();
-    private LinearGradient edgeFade;
-    private int edgeFadeWidth;
     private final Path moonLight=new Path();
-    private java.time.ZoneId locationZone=java.time.ZoneId.systemDefault();
+    private ZoneId locationZone=ZoneId.systemDefault();
+    private long animationStart=SystemClock.uptimeMillis();
+    private LocalDateTime sunrise,sunset;
+    private Shader sunGlow, readabilityShade;
+    private int effectsWidth,effectsHeight;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
@@ -90,7 +95,8 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
     private final Locale turkish = Locale.forLanguageTag("tr");
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.forLanguageTag("tr"));
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("EEEE, d MMMM", Locale.forLanguageTag("tr"));
-    private final SimpleDateFormat dayFormat = new SimpleDateFormat("EEE", Locale.forLanguageTag("tr"));
+    private final java.time.format.DateTimeFormatter dayFormat =
+        java.time.format.DateTimeFormatter.ofPattern("EEE",turkish);
     private final Random random = new Random(7);
     private final float[] px = new float[PARTICLES];
     private final float[] py = new float[PARTICLES];
@@ -104,10 +110,10 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
     private String label = "Yükleniyor…";
     private String city;
     private int forecastCount;
-    private final long[] forecastDays = new long[4];
-    private final int[] forecastCodes = new int[4];
-    private final int[] forecastMax = new int[4];
-    private final int[] forecastMin = new int[4];
+    private final LocalDate[] forecastDays = new LocalDate[FORECAST_DAYS];
+    private final int[] forecastCodes = new int[FORECAST_DAYS];
+    private final int[] forecastMax = new int[FORECAST_DAYS];
+    private final int[] forecastMin = new int[FORECAST_DAYS];
     private long lastFetch;
     private Shader background;
     private int shaderKey = -1, shaderW, shaderH;
@@ -118,9 +124,7 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
 
     public SalonWeatherPanel(Context context, SharedPreferences preferences) {
         super(context);
-        cloudscape=decodeSampledResource(getResources(),R.drawable.weather_cloudscape,960,540);
         foregroundCloud=decodeSampledResource(getResources(),R.drawable.weather_foreground_cloud,640,360);
-        sceneReference=decodeSampledResource(getResources(),R.drawable.weather_scene_reference,960,540);
         for(int index=0;index<weatherScenes.length;index++)
             weatherScenes[index]=decodeSampledResource(getResources(),WEATHER_SCENE_IDS[index],480,320);
         prefs = preferences;
@@ -143,6 +147,9 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
     public void reload() {
         city = prefString("wxCity", "Elazığ");
         hasData = false;
+        forecastCount = 0;
+        sunrise = null;
+        sunset = null;
         lastFetch = 0;
         label = "Yükleniyor…";
         ui.removeCallbacks(refresh);
@@ -173,7 +180,7 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
     }
 
     private String cacheKey() {
-        return "four-day:" + prefFloat("wxLat", 38.68f) + "," + prefFloat("wxLon", 39.22f);
+        return "seven-day:" + prefFloat("wxLat", 38.68f) + "," + prefFloat("wxLon", 39.22f);
     }
 
     private void restoreCache() {
@@ -188,6 +195,7 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         attached = true;
+        animationStart=SystemClock.uptimeMillis();
         load(false);
         invalidate();
     }
@@ -216,8 +224,8 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
             try {
                 body = read("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
                         + "&current=temperature_2m,weather_code,is_day"
-                        + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
-                        + "&forecast_days=5&timezone=auto");
+                        + "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset"
+                        + "&forecast_days=" + (FORECAST_DAYS+1) + "&timezone=auto");
             } catch (Exception failure) {
                 Log.w("SalonWeather", "Fetch failed: " + failure.getClass().getSimpleName());
             }
@@ -267,7 +275,7 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
             JSONObject current = root.getJSONObject("current");
             int code = current.getInt("weather_code");
             int dayFlag = current.optInt("is_day", day ? 1 : 0);
-            try{locationZone=java.time.ZoneId.of(root.optString("timezone"));}catch(java.time.DateTimeException ignored){}
+            try{locationZone=ZoneId.of(root.optString("timezone"));}catch(java.time.DateTimeException ignored){}
             int temp = (int) Math.round(current.getDouble("temperature_2m"));
             JSONObject daily = root.getJSONObject("daily");
             JSONArray times = daily.getJSONArray("time");
@@ -275,33 +283,45 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
             JSONArray max = daily.getJSONArray("temperature_2m_max");
             JSONArray min = daily.getJSONArray("temperature_2m_min");
             int rows = Math.min(Math.min(times.length(), codes.length()), Math.min(max.length(), min.length()));
-            int count = Math.max(0, Math.min(4, rows - 1));
-            SimpleDateFormat parse = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
-            long[] days = new long[4];
-            int[] fc = new int[4], fx = new int[4], fn = new int[4];
+            int count = Math.max(0, Math.min(FORECAST_DAYS, rows - 1));
+            LocalDate[] days = new LocalDate[count];
+            int[] fc = new int[count], fx = new int[count], fn = new int[count];
             for (int i = 0; i < count; i++) {
-                Date d = parse.parse(times.getString(i + 1));
-                days[i] = d == null ? 0 : d.getTime();
+                days[i] = LocalDate.parse(times.getString(i + 1));
                 fc[i] = codes.getInt(i + 1);
                 fx[i] = (int) Math.round(max.getDouble(i + 1));
                 fn[i] = (int) Math.round(min.getDouble(i + 1));
             }
-            condition = conditionOf(code);
+            sunrise = solarTime(daily.optJSONArray("sunrise"));
+            sunset = solarTime(daily.optJSONArray("sunset"));
+            int nextCondition=conditionOf(code);
+            if(condition!=nextCondition||day!=(dayFlag==1))animationStart=SystemClock.uptimeMillis();
+            condition = nextCondition;
             label = labelOf(code);
             temperature = temp;
             day = dayFlag == 1;
             hasData = true;
             forecastCount = count;
-            System.arraycopy(days, 0, forecastDays, 0, 4);
-            System.arraycopy(fc, 0, forecastCodes, 0, 4);
-            System.arraycopy(fx, 0, forecastMax, 0, 4);
-            System.arraycopy(fn, 0, forecastMin, 0, 4);
+            System.arraycopy(days, 0, forecastDays, 0, count);
+            System.arraycopy(fc, 0, forecastCodes, 0, count);
+            System.arraycopy(fx, 0, forecastMax, 0, count);
+            System.arraycopy(fn, 0, forecastMin, 0, count);
+            java.util.TimeZone clockZone=java.util.TimeZone.getTimeZone(locationZone.getId());
+            timeFormat.setTimeZone(clockZone);
+            dateFormat.setTimeZone(clockZone);
+            cachedMinute=-1;
             setContentDescription(city + ", " + temp + " derece, " + label);
             return true;
         } catch (Exception failure) {
             Log.w("SalonWeather", "Parse failed: " + failure.getClass().getSimpleName());
             return false;
         }
+    }
+
+    private static LocalDateTime solarTime(JSONArray times){
+        if(times==null||times.isNull(0))return null;
+        try{return LocalDateTime.parse(times.getString(0));}
+        catch(Exception ignored){return null;}
     }
 
     private static int conditionOf(int code) {
@@ -349,6 +369,7 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
         if (w == 0 || h == 0) return;
         float radius = h * 0.16f;
         box.set(0, 0, w, h);
+        refreshDaylight();
         ensureBackground(w, h);
         fill.setStyle(Paint.Style.FILL);
         fill.setShader(background);
@@ -358,81 +379,9 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
         clip.reset();
         clip.addRoundRect(box, radius, radius, Path.Direction.CW);
         canvas.clipPath(clip);
-        if(cloudscape!=null){
-            int sceneType=condition==RAIN||condition==STORM?1:condition==FOG||condition==CLOUDY?2:condition==SNOW?3:0;
-            android.graphics.Bitmap weatherScene=weatherScenes[(day?0:4)+sceneType];
-            if(weatherScene!=null){
-                sceneryCrop.set(0,0,weatherScene.getWidth(),weatherScene.getHeight());
-                sceneryBounds.set(0,0,w,h);
-                backgroundArt.setColorFilter(null);
-                backgroundArt.setAlpha(255);
-                canvas.drawBitmap(weatherScene,sceneryCrop,sceneryBounds,backgroundArt);
-            }else{
-            sceneryCrop.set(0,0,(int)(cloudscape.getWidth()*.49f),(int)(cloudscape.getHeight()*.78f));
-            sceneryBounds.set(0,0,w,h);
-            int month=java.time.ZonedDateTime.now(locationZone).getMonthValue();
-            int seasonColor=month<=2||month==12?0xffadc8ef:month<=5?0xffa7ddb5:month<=8?0xffffdc9f:0xffedba89;
-            int color=day?seasonColor:0xff789bc9;
-            if(condition==SNOW)color=day?0xffe4efff:0xff98bde8;
-            else if(condition==STORM)color=0xff8997b7;
-            else if(condition==RAIN)color=day?0xffa4b6c9:0xff7593b4;
-            backgroundArt.setColorFilter(new android.graphics.LightingColorFilter(color,day?0x00121008:0x00000714));
-            backgroundArt.setAlpha(condition==CLEAR?170:255);
-            boolean wet=condition==RAIN||condition==STORM;
-            if(sceneReference!=null&&(wet||!day||condition==SNOW)){
-                int sw=sceneReference.getWidth(),sh=sceneReference.getHeight();
-                // Crop only the landscape area of the approved artwork. The clock and labels are drawn live.
-                if(wet)sceneryCrop.set(sw*465/1672,sh*175/941,sw*821/1672,sh*345/941);
-                else sceneryCrop.set(sw*1285/1672,sh*193/941,sw*1629/1672,sh*347/941);
-                canvas.drawBitmap(sceneReference,sceneryCrop,sceneryBounds,backgroundArt);
-            }else canvas.drawBitmap(cloudscape,sceneryCrop,sceneryBounds,backgroundArt);
-            }
-        }
-        if(!day&&condition!=STORM&&condition!=RAIN&&condition!=SNOW)drawMoon(canvas,w,h);
-        if(foregroundCloud!=null&&condition!=CLEAR){
-            float t=hasWindowFocus()&&android.animation.ValueAnimator.areAnimatorsEnabled()?SystemClock.uptimeMillis()/1000f:0f;
-            canvas.save();
-            canvas.clipRect(w*.39f,0,w,h*.68f);
-            int cloudLayer=canvas.saveLayer(w*.39f,0,w,h*.68f,null);
-            if(edgeFadeWidth!=w){
-                edgeFadeWidth=w;
-                edgeFade=new LinearGradient(w*.39f,0,w*.49f,0,0x00ffffff,0xffffffff,Shader.TileMode.CLAMP);
-                cloudMask.setShader(edgeFade);
-                cloudMask.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN));
-            }
-            art.setColorFilter(day?null:new android.graphics.LightingColorFilter(0xffa7bbdf,0x00000513));
-            // Clouds enter and leave at the edges of the clipped sky. Each layer drifts once, in the same direction.
-            for(int layer=0;layer<2;layer++){
-                float width=w*(layer==0?.56f:.42f);
-                float stride=width*.76f;
-                float travel=(t*(layer==0?.012f:.020f)*w+stride*(layer==0?.57f:.15f))%stride;
-                float top=h*(layer==0?-.07f:.13f);
-                art.setAlpha(layer==0?220:112);
-                for(int tile=-2;tile<=2;tile++){
-                    float left=w*.39f+tile*stride+travel;
-                    cloudTarget.set(left,top,left+width,top+h*(layer==0?.62f:.45f));
-                    canvas.drawBitmap(foregroundCloud,null,cloudTarget,art);
-                }
-            }
-            art.setAlpha(255);
-            canvas.drawRect(w*.39f,0,w,h*.68f,cloudMask);
-            canvas.restoreToCount(cloudLayer);
-            canvas.restore();
-            canvas.save();
-            canvas.translate(w*.45f,0);
-            int sceneWidth=(int)(w*.55f),sceneHeight=(int)(h*.68f);
-            if(condition==RAIN||condition==STORM)rain(canvas,sceneWidth,sceneHeight,t);
-            if(condition==SNOW)snow(canvas,sceneWidth,sceneHeight,t);
-            if(condition==FOG)fog(canvas,sceneWidth,sceneHeight,t);
-            canvas.restore();
-        }else{
-            canvas.save();
-            canvas.translate(w*.47f,0);
-            drawScene(canvas,(int)(w*.55f),(int)(h*.68f));
-            canvas.restore();
-        }
+        drawWeather(canvas,w,h,elapsedSeconds());
+        drawTexts(canvas,w,h);
         canvas.restoreToCount(saved);
-        drawTexts(canvas, w, h);
         if (isFocused()) {
             fill.setStyle(Paint.Style.STROKE);
             fill.setStrokeWidth(2.5f * density);
@@ -443,7 +392,7 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
             canvas.drawRoundRect(box2, radius, radius, fill);
             fill.setStyle(Paint.Style.FILL);
         }
-        if (attached && isShown()) postInvalidateDelayed(hasWindowFocus() && android.animation.ValueAnimator.areAnimatorsEnabled()?50:1000);
+        if (attached && isShown()) postInvalidateDelayed(hasWindowFocus() && android.animation.ValueAnimator.areAnimatorsEnabled()?33:1000);
     }
 
     private void ensureBackground(int w, int h) {
@@ -472,99 +421,90 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
         shaderH = h;
     }
 
-    private void drawScene(Canvas c, int w, int h) {
-        float t = SystemClock.uptimeMillis() / 1000f;
-        int light = day ? 0xFFEAF2FA : 0xFF6B7888;
-        int dark = day ? 0xFF9AA9B8 : 0xFF4A5666;
-        switch (condition) {
-            case CLEAR:
-                skyBody(c, w, h, t, 0.16f);
-                break;
-            case PARTLY:
-                skyBody(c, w, h, t, 0.15f);
-                drift(c, w, h, t, 1, light);
-                break;
-            case CLOUDY:
-                drift(c, w, h, t, 3, light);
-                break;
-            case FOG:
-                fog(c, w, h, t);
-                break;
-            case RAIN:
-                drift(c, w, h, t, 2, dark);
-                rain(c, w, h, t);
-                break;
-            case SNOW:
-                drift(c, w, h, t, 1, light);
-                snow(c, w, h, t);
-                break;
-            default:
-                drift(c, w, h, t, 2, dark);
-                rain(c, w, h, t);
-                float phase = t % 6f;
-                if (phase < 0.18f) {
-                    fill.setColor(0xFFFFFFFF);
-                    fill.setAlpha((int) (110 * (1f - phase / 0.18f)));
-                    c.drawRect(0, 0, w, h, fill);
-                }
-                break;
+    private void refreshDaylight(){
+        if(sunrise==null||sunset==null)return;
+        LocalDateTime now=LocalDateTime.now(locationZone);
+        if(!now.toLocalDate().equals(sunrise.toLocalDate()))return;
+        boolean daylight=!now.isBefore(sunrise)&&now.isBefore(sunset);
+        if(day!=daylight){
+            day=daylight;
+            animationStart=SystemClock.uptimeMillis();
         }
     }
 
-    private void skyBody(Canvas c, int w, int h, float t, float size) {
-        if (day) {
-            sun(c, w * 0.84f, h * 0.30f, h * size, t);
-        } else {
-            stars(c, w, h, t);
-            moon(c, w * 0.84f, h * 0.30f, h * size * 0.85f);
-        }
+    private float elapsedSeconds(){
+        if(!hasWindowFocus()||!android.animation.ValueAnimator.areAnimatorsEnabled())return 0f;
+        return (SystemClock.uptimeMillis()-animationStart)/1000f;
     }
 
-    private void sun(Canvas c, float cx, float cy, float r, float t) {
-        fill.setStyle(Paint.Style.FILL);
-        fill.setColor(0xFFFFD54A);
-        fill.setAlpha(40);
-        c.drawCircle(cx, cy, r * 2.0f, fill);
-        fill.setAlpha(70);
-        c.drawCircle(cx, cy, r * 1.5f, fill);
-        fill.setColor(0xFFFFE082);
-        fill.setAlpha(255);
-        c.drawCircle(cx, cy, r, fill);
-        ink.setStyle(Paint.Style.STROKE);
-        ink.setStrokeCap(Paint.Cap.ROUND);
-        ink.setStrokeWidth(r * 0.14f);
-        ink.setColor(0xFFFFE082);
-        ink.setAlpha(170);
-        float spin = t * 18f;
-        for (int i = 0; i < 12; i++) {
-            double a = Math.toRadians(spin + i * 30);
-            float cs = (float) Math.cos(a), sn = (float) Math.sin(a);
-            c.drawLine(cx + cs * r * 1.3f, cy + sn * r * 1.3f, cx + cs * r * 1.7f, cy + sn * r * 1.7f, ink);
-        }
-        ink.setStyle(Paint.Style.FILL);
-        ink.setStrokeCap(Paint.Cap.BUTT);
+    private static int sceneIndex(int mood,boolean daylight){
+        int type=switch(mood){
+            case RAIN,STORM -> 1;
+            case FOG,CLOUDY -> 2;
+            case SNOW -> 3;
+            default -> 0;
+        };
+        return type+(daylight?0:4);
     }
 
-    private void moon(Canvas c, float cx, float cy, float r) {
-        fill.setStyle(Paint.Style.FILL);
-        fill.setColor(0xFFFFF3C4);
-        fill.setAlpha(40);
-        c.drawCircle(cx, cy, r * 1.8f, fill);
-        fill.setAlpha(255);
-        c.drawCircle(cx, cy, r, fill);
-        fill.setColor(0xFFE6D9A2);
-        c.drawCircle(cx - r * 0.3f, cy - r * 0.2f, r * 0.22f, fill);
-        c.drawCircle(cx + r * 0.35f, cy + r * 0.3f, r * 0.16f, fill);
+    private void drawLandscape(Canvas canvas,int mood,boolean daylight,float left,float top,float right,float bottom){
+        android.graphics.Bitmap scene=weatherScenes[sceneIndex(mood,daylight)];
+        if(scene==null)return;
+        sceneryBounds.set(left,top,right,bottom);
+        canvas.drawBitmap(scene,null,sceneryBounds,backgroundArt);
     }
 
-    private void stars(Canvas c, int w, int h, float t) {
-        fill.setStyle(Paint.Style.FILL);
-        fill.setColor(0xFFFFFFFF);
-        for (int i = 0; i < 14; i++) {
-            float a = 0.4f + 0.6f * (0.5f + 0.5f * (float) Math.sin(t * 1.6f + i * 1.7f));
-            fill.setAlpha((int) (255 * a));
-            c.drawCircle(px[i] * w * 0.9f, py[i] * h * 0.8f, Math.max(1f, density * 0.9f * ps[i]), fill);
+    private void drawWeather(Canvas canvas,int w,int h,float elapsed){
+        drawLandscape(canvas,condition,day,0,0,w,h);
+        float skyHeight=h*.67f;
+        if(w!=effectsWidth||h!=effectsHeight){
+            effectsWidth=w;
+            effectsHeight=h;
+            sunGlow=new RadialGradient(w*.22f,h*.13f,h*.46f,
+                new int[]{0x8bfff0bd,0x25ffe3a0,0x00ffe3a0},null,Shader.TileMode.CLAMP);
+            readabilityShade=new LinearGradient(0,0,w*.67f,0,0xa0091423,0x00091423,Shader.TileMode.CLAMP);
         }
+        if(day&&(condition==CLEAR||condition==PARTLY)){
+            fill.setColor(0xffffffff);
+            fill.setShader(sunGlow);
+            fill.setAlpha((int)(170+32*Math.sin(elapsed*.42)));
+            canvas.drawRect(0,0,w,skyHeight,fill);
+            fill.setShader(null);
+        }
+        int sky=canvas.save();
+        canvas.clipRect(0,0,w,skyHeight);
+        if(condition!=CLEAR&&condition!=FOG)drawCloudLayers(canvas,w,skyHeight,elapsed);
+        if(condition==FOG)fog(canvas,w,(int)skyHeight,elapsed);
+        if(condition==RAIN||condition==STORM)rain(canvas,w,(int)skyHeight,elapsed);
+        if(condition==SNOW)snow(canvas,w,(int)skyHeight,elapsed);
+        canvas.restoreToCount(sky);
+        fill.setColor(0xffffffff);
+        fill.setShader(readabilityShade);
+        canvas.drawRect(0,0,w,skyHeight,fill);
+        fill.setShader(null);
+    }
+
+    private void drawCloudLayers(Canvas canvas,int w,float skyHeight,float elapsed){
+        if(foregroundCloud==null)return;
+        art.setColorFilter(day?null:new android.graphics.LightingColorFilter(0xff758bab,0));
+        for(int layer=0;layer<2;layer++){
+            float width=w*(layer==0?.63f:.44f);
+            float height=skyHeight*(layer==0?.72f:.54f);
+            float speed=w*(layer==0?.011f:.019f);
+            float stride=(w+width)*.58f;
+            float cycle=stride*2;
+            float top=skyHeight*(layer==0?-.18f:.06f);
+            int opacity=condition==PARTLY?90:day?172:145;
+            art.setAlpha(layer==0?opacity:opacity*2/3);
+            for(int cloud=0;cloud<2;cloud++){
+                float offset=width*(layer==0?.62f:.27f)+cloud*stride;
+                float left=(offset+elapsed*speed)%cycle-width;
+                cloudTarget.set(left,top,left+width,top+height);
+                canvas.drawBitmap(foregroundCloud,null,cloudTarget,art);
+            }
+        }
+        art.setAlpha(255);
+        art.setColorFilter(null);
     }
 
     private void cloud(Canvas c, float cx, float cy, float s, int color) {
@@ -578,50 +518,50 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
         c.drawRoundRect(box2, s * 0.2f, s * 0.2f, fill);
     }
 
-    private void drift(Canvas c, int w, int h, float t, int count, int color) {
-        for (int i = 0; i < count; i++) {
-            float span = 1.5f;
-            float x = (((t * 0.012f * (1f + i * 0.4f) + i * 0.5f) % span) - 0.25f) * w;
-            float y = h * (0.22f + 0.22f * i);
-            float s = h * (0.55f + 0.1f * i);
-            cloud(c, x, y, s, color);
-        }
-    }
-
-    private void fog(Canvas c, int w, int h, float t) {
+    private void fog(Canvas canvas,int w,int h,float elapsed){
         fill.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < 4; i++) {
-            float x = w * (-0.1f + 0.12f * (float) Math.sin(t * 0.25f + i * 1.3f));
-            float y = h * (0.12f + 0.22f * i);
-            box2.set(x, y, x + w * 1.1f, y + h * 0.10f);
-            fill.setColor(0xFFFFFFFF);
-            fill.setAlpha(48);
-            c.drawRoundRect(box2, h * 0.05f, h * 0.05f, fill);
+        fill.setColor(day?0xffdbe9f0:0xff9daec7);
+        for(int i=0;i<4;i++){
+            float width=w*(.60f+i*.09f);
+            float left=(w*.10f*i+elapsed*w*(.011f+i*.003f))%(w+width)-width*.52f;
+            float y=h*(.22f+i*.15f);
+            for(int band=0;band<5;band++){
+                float feather=h*band*.017f;
+                fill.setAlpha(5+i*2);
+                box2.set(left-feather,y-feather,left+width+feather,y+h*.075f+feather);
+                canvas.drawOval(box2,fill);
+            }
         }
     }
 
-    private void rain(Canvas c, int w, int h, float t) {
+    private void rain(Canvas canvas,int w,int h,float elapsed){
         ink.setStyle(Paint.Style.STROKE);
-        ink.setStrokeWidth(Math.max(1f, density * 1.4f));
-        ink.setColor(0xFFCDE8FF);
-        ink.setAlpha(190);
-        float len = h * 0.12f;
-        for (int i = 0; i < PARTICLES; i++) {
-            float y = ((py[i] + t * pv[i] * 0.9f) % 1f) * (h + len) - len;
-            float x = px[i] * w - y * 0.12f;
-            c.drawLine(x, y, x - len * 0.15f, y + len, ink);
+        ink.setStrokeCap(Paint.Cap.ROUND);
+        ink.setColor(0xffd2eaff);
+        for(int i=0;i<PARTICLES;i++){
+            float length=h*(.055f+.09f*ps[i]);
+            float phase=(py[i]+elapsed*pv[i]*.75f)%1f;
+            float y=phase*(h+length)-length;
+            float x=px[i]*(w+length)-y*.25f;
+            ink.setStrokeWidth(Math.max(.6f,density*.75f*ps[i]));
+            ink.setAlpha((int)(90*ps[i]*Math.sin(Math.PI*phase)));
+            canvas.drawLine(x,y,x-length*.25f,y+length,ink);
         }
         ink.setStyle(Paint.Style.FILL);
+        ink.setStrokeCap(Paint.Cap.BUTT);
     }
 
-    private void snow(Canvas c, int w, int h, float t) {
+    private void snow(Canvas canvas,int w,int h,float elapsed){
         fill.setStyle(Paint.Style.FILL);
-        fill.setColor(0xFFFFFFFF);
-        fill.setAlpha(225);
-        for (int i = 0; i < PARTICLES; i++) {
-            float y = ((py[i] + t * pv[i] * 0.10f) % 1f) * h;
-            float x = px[i] * w + (float) Math.sin(t * pv[i] + i) * density * 7f;
-            c.drawCircle(x, y, density * 1.7f * ps[i], fill);
+        fill.setColor(0xffeff7ff);
+        for(int i=0;i<PARTICLES;i++){
+            float phase=(py[i]+elapsed*pv[i]*.13f)%1f;
+            float radius=density*(.6f+ps[i]*.9f);
+            float y=phase*(h+radius*2)-radius;
+            float sway=(float)Math.sin(elapsed*.9f*pv[i]+i)*density*5f;
+            float x=px[i]*w+y*.15f+sway;
+            fill.setAlpha((int)(135*ps[i]*Math.sin(Math.PI*phase)));
+            canvas.drawCircle(x,y,radius,fill);
         }
     }
 
@@ -675,16 +615,23 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
         float currentX=w*.29f;
         String degrees=hasData?temperature+"°C":"—";
         write(c,degrees,currentX,30*u,fit(degrees,21*u,w*.13f,true),true,Paint.Align.LEFT,255,hasData?temperatureColor(temperature):0xffe6eef7);
-        String weatherLabel=label+" · "+(day?"Gündüz":"Gece");
-        write(c,weatherLabel,currentX,48*u,fit(weatherLabel,11*u,w*.35f,false),false,Paint.Align.LEFT,255);
-        float split=68*u;
+        write(c,label,currentX,48*u,fit(label,11*u,w*.34f,false),false,Paint.Align.LEFT,255);
+        float split=64*u;
         fill.setColor(0x44000000);
         c.drawRect(0,split,w,h,fill);
 
+        float cell=w/(float)FORECAST_DAYS;
         for(int i=0;i<forecastCount;i++){
-            float cell=w/4f,mid=cell*(i+.5f);
-            String name=capitalize(dayFormat.format(new Date(forecastDays[i])));
-            String range=forecastMax[i]+"° / "+forecastMin[i]+"°";
+            float left=cell*i,mid=left+cell*.5f;
+            drawLandscape(c,conditionOf(forecastCodes[i]),true,left,split,left+cell,h);
+            fill.setColor(0x8805111f);
+            c.drawRect(left,split,left+cell,h,fill);
+            if(i>0){
+                fill.setColor(0x80b6c5da);
+                c.drawRect(left,split,left+density*.5f,h,fill);
+            }
+            String name=capitalize(dayFormat.format(forecastDays[i]));
+            String range=forecastMax[i]+"°/"+forecastMin[i]+"°";
             write(c,name,mid,77*u,fit(name,9*u,cell*.9f,true),true,Paint.Align.CENTER,255);
             drawForecastIcon(c,mid,85*u,9*u,forecastCodes[i],i);
             float size=fit(range,9*u,cell*.9f,false);
@@ -735,28 +682,5 @@ private static android.graphics.Bitmap decodeSampledResource(android.content.res
         return 0xffff7477;
     }
 
-    private void drawMoon(Canvas canvas,int w,int h){
-        java.time.ZonedDateTime local=java.time.ZonedDateTime.now(locationZone);
-        double age=(local.toEpochSecond()-947182440L)/86400.0/29.53059;
-        double phase=age-Math.floor(age);
-        double transit=(12+24*phase)%24;
-        double hour=local.getHour()+local.getMinute()/60.0;
-        double distance=Math.abs(((hour-transit+36)%24)-12);
-        double lit=(1-Math.cos(phase*2*Math.PI))/2;
-        if(distance>=5.5||lit<.04)return;
-        float x=w*.82f,y=h*.23f,r=h*.12f;
-        fill.setColor(0x33364163);canvas.drawCircle(x,y,r,fill);
-        moonLight.rewind();
-        float side=phase<.5?1:-1;
-        for(int i=0;i<=24;i++){
-            double angle=Math.PI*i/24;
-            float py=y-r*(float)Math.cos(angle),px=x+side*r*(float)Math.sin(angle);
-            if(i==0)moonLight.moveTo(px,py);else moonLight.lineTo(px,py);
-        }
-        for(int i=24;i>=0;i--){
-            double angle=Math.PI*i/24;
-            moonLight.lineTo(x+side*(float)(1-2*lit)*r*(float)Math.sin(angle),y-r*(float)Math.cos(angle));
-        }
-        moonLight.close();fill.setColor(0xffe0ebff);canvas.drawPath(moonLight,fill);
-    }
+
 }

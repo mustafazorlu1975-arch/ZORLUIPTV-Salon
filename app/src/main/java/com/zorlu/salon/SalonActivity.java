@@ -1118,20 +1118,16 @@ public final class SalonActivity extends Activity {
         body.addView(membership,new LinearLayout.LayoutParams(MATCH,dp(36)));
     }
     private void addDashboardFeed(FrameLayout toolbar,int weatherOffset,int weatherWidth,int innerWidth){
-        TextView market=text("BIST 100 —\nUSD —  EUR —",10,WHITE,true);
-        market.setGravity(Gravity.CENTER_VERTICAL);
-        market.setMaxLines(2);
-        market.setPadding(dp(6),0,dp(4),0);
+        LinearLayout market=column();
+        market.setPadding(dp(6),dp(2),dp(6),dp(2));
         market.setBackground(shape(0xff252018,0xff85633b));
+        SalonTicker indices=addDashboardTicker(market,null,WHITE,23);
+        SalonTicker currencies=addDashboardTicker(market,null,0xffffdf99,23);
         LinearLayout scores=column();
         scores.setPadding(dp(9),dp(3),dp(9),dp(3));
         scores.setBackground(shape(0xff102939,0xff24516a));
-        SalonTicker live=new SalonTicker(this,0xff62ed8d,30);
-        SalonTicker finished=new SalonTicker(this,WHITE,30);
-        live.setValue("Devam Eden Maçlar • Yükleniyor");
-        finished.setValue("Biten Maçlar • Yükleniyor");
-        scores.addView(live,new LinearLayout.LayoutParams(MATCH,0,1));
-        scores.addView(finished,new LinearLayout.LayoutParams(MATCH,0,1));
+        SalonTicker live=addDashboardTicker(scores,"Canlı",0xff62ed8d,30);
+        SalonTicker finished=addDashboardTicker(scores,"Bitti",0xffff737b,30);
         if(toolbar==null){
             LinearLayout feed=row();
             feed.addView(market,new LinearLayout.LayoutParams(dp(155),MATCH));
@@ -1148,13 +1144,32 @@ public final class SalonActivity extends Activity {
             scoresSlot.topMargin=dp(13);
             toolbar.addView(scores,scoresSlot);
         }
-        refreshDashboardFeed(market,SalonDashboardFeed::market,"BIST 100 —\nUSD —  EUR —",15*60_000,market::setText);
+        refreshDashboardFeed(market,SalonDashboardFeed::market,"Borsa verisi alınamadı\nDöviz kurları alınamadı",
+            15*60_000,message->updateDashboardTickers(message,indices,currencies));
         refreshDashboardFeed(scores,SalonDashboardFeed::combinedScores,
-            "Devam Eden Maçlar • Veri alınamadı\nBiten Maçlar • Veri alınamadı",30_000,message->{
-                int separator=message.indexOf('\n');
-                live.setValue(message.substring(0,separator));
-                finished.setValue(message.substring(separator+1));
-            });
+            "Veri alınamadı\nVeri alınamadı",30_000,message->updateDashboardTickers(message,live,finished));
+    }
+
+    private SalonTicker addDashboardTicker(LinearLayout panel,String name,int color,int speed){
+        LinearLayout line=row();
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        if(name!=null){
+            TextView caption=text(name,11,color,true);
+            caption.setSingleLine();
+            LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(WRAP,WRAP);
+            slot.rightMargin=dp(8);
+            line.addView(caption,slot);
+        }
+        SalonTicker ticker=new SalonTicker(this,color,speed);
+        line.addView(ticker,new LinearLayout.LayoutParams(0,MATCH,1));
+        panel.addView(line,new LinearLayout.LayoutParams(MATCH,0,1));
+        return ticker;
+    }
+
+    private static void updateDashboardTickers(String message,SalonTicker upper,SalonTicker lower){
+        String[] lines=message.split("\n",2);
+        upper.setValue(lines[0]);
+        lower.setValue(lines.length==2?lines[1]:"Veri alınamadı");
     }
 
     private void refreshDashboardFeed(View view,Callable<String> request,String fallback,long interval,Consumer<String> update){

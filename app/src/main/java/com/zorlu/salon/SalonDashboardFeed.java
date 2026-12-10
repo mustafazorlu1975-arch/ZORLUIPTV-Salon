@@ -12,6 +12,7 @@ import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.TimeZone;
 import java.util.regex.Matcher;
@@ -20,50 +21,77 @@ import java.util.regex.Pattern;
 final class SalonDashboardFeed {
     private static final Locale TURKISH=Locale.forLanguageTag("tr-TR");
     private static final String RESULTS_URL="https://statisticsv2.iddaa.com/live-results?sportId=1&date=";
-    private static final String NO_LIVE="Devam Eden Maçlar • Şu anda maç yok";
-    private static final String NO_FINISHED="Biten Maçlar • Yayımlanmış sonuç yok";
+    private static final String[] INDEX_CODES={"XU100","XU030","XUSIN","XUMAL","XUHIZ"};
+    private static final String[] INDEX_LABELS={"BIST 100","BIST 30","BIST Sınai","BIST Mali","BIST Hizmetler"};
+    private static final String[] CURRENCIES={"USD","EUR","GBP","CHF","JPY","CAD","AUD","CNY","SAR","AED","SEK","NOK","DKK"};
+    private static final String MARKET_UNAVAILABLE="Borsa verisi alınamadı\nDöviz kurları alınamadı";
+    private static final String SEPARATOR="    •    ";
 
     private SalonDashboardFeed(){}
 
     static String market() {
-        String index="BIST 100 —", currency="USD —  EUR —";
+        String[] rows=MARKET_UNAVAILABLE.split("\n",2);
         try {
-        JSONObject response=new JSONObject(read("https://www.borsaistanbul.com/veriler.php?veriTuru=getPayChartData"));
-        JSONArray indices=response.getJSONArray("data");
-        for(int i=0;i<indices.length();i++){
-            JSONObject indexData=indices.getJSONObject(i);
-            if(!"XU100".equals(indexData.optString("symbol")))continue;
-            JSONArray metrics=indexData.getJSONArray("metrics");
-            JSONObject latest=null;
-            for(int j=0;j<metrics.length();j++){
-                JSONObject sample=metrics.getJSONObject(j);
-                if(latest==null||sample.getString("createDatetime").compareTo(latest.getString("createDatetime"))>0)
-                    latest=sample;
-            }
-            if(latest==null)break;
-            NumberFormat format=NumberFormat.getNumberInstance(TURKISH);
-            format.setMinimumFractionDigits(2);
-            format.setMaximumFractionDigits(2);
-            index="BIST 100 "+format.format(latest.getDouble("currentValue"));
-            break;
-        }
+            rows[0]=marketIndices(read("https://www.borsaistanbul.com/veriler.php?veriTuru=getPayChartData"));
         } catch(Exception ignored) {}
         try {
-            String rates=read("https://www.tcmb.gov.tr/kurlar/today.xml");
-            currency="USD "+exchangeRate(rates,"USD")+"  EUR "+exchangeRate(rates,"EUR");
+            rows[1]=exchangeRates(read("https://www.tcmb.gov.tr/kurlar/today.xml"));
         } catch(Exception ignored) {}
-        return index+"\n"+currency;
+        return String.join("\n",rows);
     }
 
-    private static String exchangeRate(String xml,String code) throws Exception {
-        Matcher currency=Pattern.compile("(?s)<Currency[^>]*Kod=\""+code+"\"[^>]*>(.*?)</Currency>").matcher(xml);
-        if(!currency.find())throw new IOException("Kur bulunamadı");
-        Matcher sale=Pattern.compile("<ForexSelling>([0-9.,]+)</ForexSelling>").matcher(currency.group(1));
-        if(!sale.find())throw new IOException("Kur bulunamadı");
+    private static String marketIndices(String json) throws Exception {
+        JSONArray indices=new JSONObject(json).getJSONArray("data");
+        HashMap<String,Double> values=new HashMap<>();
+        for(int i=0;i<indices.length();i++){
+            JSONObject index=indices.getJSONObject(i);
+            JSONArray metrics=index.getJSONArray("metrics");
+            String latestTime="";
+            double latestValue=Double.NaN;
+            for(int j=0;j<metrics.length();j++){
+                JSONObject sample=metrics.getJSONObject(j);
+                String time=sample.optString("createDatetime");
+                double value=sample.optDouble("currentValue");
+                if(Double.isFinite(value)&&value>0&&time.compareTo(latestTime)>0){
+                    latestTime=time;
+                    latestValue=value;
+                }
+            }
+            if(Double.isFinite(latestValue))values.put(index.getString("symbol"),latestValue);
+        }
+        ArrayList<String> quotes=new ArrayList<>();
+        for(int i=0;i<INDEX_CODES.length;i++){
+            Double value=values.get(INDEX_CODES[i]);
+            if(value!=null)quotes.add(INDEX_LABELS[i]+" "+formatQuote(value,2));
+        }
+        if(quotes.isEmpty())throw new IOException("Endeks bulunamadı");
+        return String.join(SEPARATOR,quotes);
+    }
+
+    private static String exchangeRates(String xml) throws Exception {
+        ArrayList<String> quotes=new ArrayList<>();
+        for(String code:CURRENCIES){
+            Matcher currency=Pattern.compile("(?s)<Currency\\b[^>]*CurrencyCode=\""+code+"\"[^>]*>(.*?)</Currency>").matcher(xml);
+            if(!currency.find())continue;
+            String row=currency.group(1);
+            Matcher sale=Pattern.compile("<ForexSelling>\\s*([0-9.,]+)\\s*</ForexSelling>").matcher(row);
+            Matcher unit=Pattern.compile("<Unit>\\s*([0-9]+)\\s*</Unit>").matcher(row);
+            if(!sale.find()||!unit.find())continue;
+            int amount=Integer.parseInt(unit.group(1));
+            double value=Double.parseDouble(sale.group(1).replace(',','.'))/amount;
+            if(Double.isFinite(value)&&value>0)quotes.add(code+" "+formatQuote(value,value<1?4:2));
+        }
+        if(quotes.isEmpty())throw new IOException("Kur bulunamadı");
+        Matcher date=Pattern.compile("<Tarih_Date\\b[^>]*Tarih=\"([^\"]+)\"").matcher(xml);
+        if(date.find())quotes.add("TCMB "+date.group(1));
+        return String.join(SEPARATOR,quotes);
+    }
+
+    private static String formatQuote(double value,int digits){
         NumberFormat format=NumberFormat.getNumberInstance(TURKISH);
-        format.setMinimumFractionDigits(2);
-        format.setMaximumFractionDigits(2);
-        return format.format(Double.parseDouble(sale.group(1).replace(',','.')));
+        format.setMinimumFractionDigits(digits);
+        format.setMaximumFractionDigits(digits);
+        return format.format(value);
     }
 
     static String scores() throws Exception {
@@ -92,8 +120,8 @@ final class SalonDashboardFeed {
             if(phase==1&&live.size()<8)live.add(result);
             if(phase==2&&finished.size()<8)finished.add(result);
         }
-        return new String[]{live.isEmpty()?NO_LIVE:"Devam Eden Maçlar • "+String.join("   |   ",live),
-            finished.isEmpty()?NO_FINISHED:"İddaa Bülteninde Biten Maçlar • "+String.join("   |   ",finished)};
+        return new String[]{live.isEmpty()?"Şu anda maç yok":String.join(SEPARATOR,live),
+            finished.isEmpty()?"Yayımlanmış sonuç yok":String.join(SEPARATOR,finished)};
     }
 
     private static String read(String url) throws IOException {
@@ -122,7 +150,7 @@ final class SalonDashboardFeed {
         try {
             return iddaaScores()[0];
         } catch (Exception ignored) {
-            return "Canlı Skor • Veri alınamadı";
+            return "Veri alınamadı";
         }
     }
 
@@ -131,7 +159,7 @@ final class SalonDashboardFeed {
             String[] sections=iddaaScores();
             return sections[0]+"\n"+sections[1];
         } catch (Exception ignored) {
-            return "Devam Eden Maçlar • Veri alınamadı\nBiten Maçlar • Veri alınamadı";
+            return "Veri alınamadı\nVeri alınamadı";
         }
     }
 }
