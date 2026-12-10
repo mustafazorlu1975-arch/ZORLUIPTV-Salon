@@ -51,6 +51,27 @@ public class SalonWeatherPanel extends View {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final float density;
     private final android.graphics.Bitmap cloudscape,foregroundCloud,sceneReference;
+    private final android.graphics.Bitmap[] weatherScenes=new android.graphics.Bitmap[8];
+    private static final int[] WEATHER_SCENE_IDS={R.drawable.weather_scene_0,R.drawable.weather_scene_1,
+        R.drawable.weather_scene_2,R.drawable.weather_scene_3,R.drawable.weather_scene_4,
+        R.drawable.weather_scene_5,R.drawable.weather_scene_6,R.drawable.weather_scene_7};
+private static android.graphics.Bitmap decodeSampledResource(android.content.res.Resources res, int resId, int reqWidth, int reqHeight) {
+    final android.graphics.BitmapFactory.Options opts = new android.graphics.BitmapFactory.Options();
+    opts.inJustDecodeBounds = true;
+    android.graphics.BitmapFactory.decodeResource(res, resId, opts);
+    int inSampleSize = 1;
+    if (opts.outHeight > reqHeight || opts.outWidth > reqWidth) {
+        final int halfHeight = opts.outHeight / 2;
+        final int halfWidth = opts.outWidth / 2;
+        while ((halfHeight / inSampleSize) >= reqHeight && (halfWidth / inSampleSize) >= reqWidth) {
+            inSampleSize *= 2;
+        }
+    }
+    opts.inJustDecodeBounds = false;
+    opts.inSampleSize = inSampleSize;
+    opts.inPreferredConfig = android.graphics.Bitmap.Config.RGB_565;
+    return android.graphics.BitmapFactory.decodeResource(res, resId, opts);
+}
     private final Paint backgroundArt=new Paint(Paint.FILTER_BITMAP_FLAG);
     private final android.graphics.Rect sceneryCrop=new android.graphics.Rect();
     private final android.graphics.RectF sceneryBounds=new android.graphics.RectF();
@@ -97,9 +118,11 @@ public class SalonWeatherPanel extends View {
 
     public SalonWeatherPanel(Context context, SharedPreferences preferences) {
         super(context);
-        cloudscape=android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.weather_cloudscape);
-        foregroundCloud=android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.weather_foreground_cloud);
-        sceneReference=android.graphics.BitmapFactory.decodeResource(getResources(),R.drawable.weather_scene_reference);
+        cloudscape=decodeSampledResource(getResources(),R.drawable.weather_cloudscape,960,540);
+        foregroundCloud=decodeSampledResource(getResources(),R.drawable.weather_foreground_cloud,640,360);
+        sceneReference=decodeSampledResource(getResources(),R.drawable.weather_scene_reference,960,540);
+        for(int index=0;index<weatherScenes.length;index++)
+            weatherScenes[index]=decodeSampledResource(getResources(),WEATHER_SCENE_IDS[index],480,320);
         prefs = preferences;
         density = context.getResources().getDisplayMetrics().density;
         setFocusable(true);
@@ -336,6 +359,15 @@ public class SalonWeatherPanel extends View {
         clip.addRoundRect(box, radius, radius, Path.Direction.CW);
         canvas.clipPath(clip);
         if(cloudscape!=null){
+            int sceneType=condition==RAIN||condition==STORM?1:condition==FOG||condition==CLOUDY?2:condition==SNOW?3:0;
+            android.graphics.Bitmap weatherScene=weatherScenes[(day?0:4)+sceneType];
+            if(weatherScene!=null){
+                sceneryCrop.set(0,0,weatherScene.getWidth(),weatherScene.getHeight());
+                sceneryBounds.set(0,0,w,h);
+                backgroundArt.setColorFilter(null);
+                backgroundArt.setAlpha(255);
+                canvas.drawBitmap(weatherScene,sceneryCrop,sceneryBounds,backgroundArt);
+            }else{
             sceneryCrop.set(0,0,(int)(cloudscape.getWidth()*.49f),(int)(cloudscape.getHeight()*.78f));
             sceneryBounds.set(0,0,w,h);
             int month=java.time.ZonedDateTime.now(locationZone).getMonthValue();
@@ -354,6 +386,7 @@ public class SalonWeatherPanel extends View {
                 else sceneryCrop.set(sw*1285/1672,sh*193/941,sw*1629/1672,sh*347/941);
                 canvas.drawBitmap(sceneReference,sceneryCrop,sceneryBounds,backgroundArt);
             }else canvas.drawBitmap(cloudscape,sceneryCrop,sceneryBounds,backgroundArt);
+            }
         }
         if(!day&&condition!=STORM&&condition!=RAIN&&condition!=SNOW)drawMoon(canvas,w,h);
         if(foregroundCloud!=null&&condition!=CLEAR){
@@ -642,7 +675,8 @@ public class SalonWeatherPanel extends View {
         float currentX=w*.29f;
         String degrees=hasData?temperature+"°C":"—";
         write(c,degrees,currentX,30*u,fit(degrees,21*u,w*.13f,true),true,Paint.Align.LEFT,255,hasData?temperatureColor(temperature):0xffe6eef7);
-        write(c,label,currentX,48*u,fit(label,11*u,w*.13f,false),false,Paint.Align.LEFT,255);
+        String weatherLabel=label+" · "+(day?"Gündüz":"Gece");
+        write(c,weatherLabel,currentX,48*u,fit(weatherLabel,11*u,w*.35f,false),false,Paint.Align.LEFT,255);
         float split=68*u;
         fill.setColor(0x44000000);
         c.drawRect(0,split,w,h,fill);

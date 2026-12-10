@@ -1118,46 +1118,46 @@ public final class SalonActivity extends Activity {
         body.addView(membership,new LinearLayout.LayoutParams(MATCH,dp(36)));
     }
     private void addDashboardFeed(FrameLayout toolbar,int weatherOffset,int weatherWidth,int innerWidth){
-        LinearLayout market=column(), scores=column();
+        TextView market=text("BIST 100 —\nUSD —  EUR —",10,WHITE,true);
+        market.setGravity(Gravity.CENTER_VERTICAL);
+        market.setMaxLines(2);
+        market.setPadding(dp(6),0,dp(4),0);
         market.setBackground(shape(0xff252018,0xff85633b));
+        LinearLayout scores=column();
+        scores.setPadding(dp(9),dp(3),dp(9),dp(3));
         scores.setBackground(shape(0xff102939,0xff24516a));
-        SalonTicker currency=addTicker(market,"Döviz",0xffffdf99,48);
-        SalonTicker indices=addTicker(market,"Borsa",WHITE,48);
-        SalonTicker live=addTicker(scores,"Canlı",0xff64f09e,62);
-        SalonTicker finished=addTicker(scores,"Biten",0xffff7e85,62);
+        SalonTicker live=new SalonTicker(this,0xff62ed8d,30);
+        SalonTicker finished=new SalonTicker(this,WHITE,30);
+        live.setValue("Devam Eden Maçlar • Yükleniyor");
+        finished.setValue("Biten Maçlar • Yükleniyor");
+        scores.addView(live,new LinearLayout.LayoutParams(MATCH,0,1));
+        scores.addView(finished,new LinearLayout.LayoutParams(MATCH,0,1));
         if(toolbar==null){
-            body.addView(market,new LinearLayout.LayoutParams(MATCH,dp(42)));
-            gap(body,4);
-            body.addView(scores,new LinearLayout.LayoutParams(MATCH,dp(44)));
+            LinearLayout feed=row();
+            feed.addView(market,new LinearLayout.LayoutParams(dp(155),MATCH));
+            LinearLayout.LayoutParams ticker=new LinearLayout.LayoutParams(0,MATCH,1);
+            ticker.leftMargin=dp(5);
+            feed.addView(scores,ticker);
+            body.addView(feed,new LinearLayout.LayoutParams(MATCH,dp(48)));
         }else{
-            FrameLayout.LayoutParams marketSlot=new FrameLayout.LayoutParams(dp(weatherOffset-8),dp(45),Gravity.TOP|Gravity.LEFT);
-            marketSlot.topMargin=dp(66);
+            FrameLayout.LayoutParams marketSlot=new FrameLayout.LayoutParams(dp(weatherOffset-8),dp(44),Gravity.TOP|Gravity.LEFT);
+            marketSlot.topMargin=dp(68);
             toolbar.addView(market,marketSlot);
             FrameLayout.LayoutParams scoresSlot=new FrameLayout.LayoutParams(
-                dp(innerWidth-weatherOffset-12)-weatherWidth,dp(44),Gravity.TOP|Gravity.RIGHT);
-            scoresSlot.topMargin=dp(14);
+                dp(innerWidth-weatherOffset-12)-weatherWidth,dp(52),Gravity.TOP|Gravity.RIGHT);
+            scoresSlot.topMargin=dp(13);
             toolbar.addView(scores,scoresSlot);
         }
-        refreshDashboardFeed(currency,SalonDashboardFeed::currency,"Kur verisi alınamadı",5*60_000);
-        refreshDashboardFeed(indices,SalonDashboardFeed::market,"Endeks verisi alınamadı",5*60_000);
-        live.setValue("İddaa skor kaynağı bağlı değil");
-        refreshDashboardFeed(finished,SalonDashboardFeed::scores,"Sonuçlar alınamadı",5*60_000);
+        refreshDashboardFeed(market,SalonDashboardFeed::market,"BIST 100 —\nUSD —  EUR —",15*60_000,market::setText);
+        refreshDashboardFeed(scores,SalonDashboardFeed::combinedScores,
+            "Devam Eden Maçlar • Veri alınamadı\nBiten Maçlar • Veri alınamadı",30_000,message->{
+                int separator=message.indexOf('\n');
+                live.setValue(message.substring(0,separator));
+                finished.setValue(message.substring(separator+1));
+            });
     }
 
-    private SalonTicker addTicker(LinearLayout panel,String label,int ink,int speed){
-        LinearLayout line=row();
-        line.setGravity(Gravity.CENTER_VERTICAL);
-        line.setPadding(dp(5),0,dp(5),0);
-        TextView caption=text(label,10,ink,true);
-        caption.setSingleLine();
-        line.addView(caption,new LinearLayout.LayoutParams(dp(33),WRAP));
-        SalonTicker ticker=new SalonTicker(this,ink,speed);
-        line.addView(ticker,new LinearLayout.LayoutParams(0,MATCH,1));
-        panel.addView(line,new LinearLayout.LayoutParams(MATCH,0,1));
-        return ticker;
-    }
-
-    private void refreshDashboardFeed(SalonTicker view,Callable<String> request,String fallback,long interval){
+    private void refreshDashboardFeed(View view,Callable<String> request,String fallback,long interval,Consumer<String> update){
         View.OnAttachStateChangeListener lifecycle=new View.OnAttachStateChangeListener(){
             private Future<?> pending;
             private final Runnable refresh=this::load;
@@ -1169,7 +1169,7 @@ public final class SalonActivity extends Activity {
                     String message=result;
                     view.post(()->{
                         if(view.isAttachedToWindow()){
-                            view.setValue(message);
+                            update.accept(message);
                             view.postDelayed(refresh,interval);
                         }
                     });
@@ -2841,9 +2841,13 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
     }
     private void release(){if(player!=null){rememberPlayback();player.close();player=null;playing=null;if(phoneMode())applyDeviceOrientation();}}
     private static final String[] SETTING_NAMES={"Hesap ve Kaynaklar","Canlı TV ve Rehber","Video Ayarları","Görünüm","Ebeveyn Denetimi","Sistem","Yedekle ve Geri Yükle","Uygulama Güncellemesi"};
-    private static final int[] SETTING_ART={R.drawable.settings_card_0,R.drawable.settings_card_1,
-        R.drawable.settings_card_2,R.drawable.settings_card_3,R.drawable.settings_card_4,
-        R.drawable.settings_card_5,R.drawable.settings_card_6,R.drawable.settings_card_7};
+    private static final int[] SETTING_ART={R.drawable.settings_art_0,R.drawable.settings_art_1,
+        R.drawable.settings_art_2,R.drawable.settings_art_3,R.drawable.settings_art_4,
+        R.drawable.settings_art_5,R.drawable.settings_art_6,R.drawable.settings_art_7};
+    private static final String[] SETTING_DESCRIPTIONS={"Xtream, M3U ve hesaplar",
+        "XMLTV, yayın akışı ve hatırlatıcılar","Oynatıcı, görüntü ve altyazı",
+        "Tema ve yazı boyutu","PIN ve yaş sınırı","Kayıtlar ve uygulama bilgisi",
+        "Verileri dışa ve içe aktar","Sürümü denetle ve güncelle"};
     private SalonUpdate appUpdate;
     private SalonWeatherLocation weatherLocation;
     private static final String[] THEMES={"Salon Kehribar","Gece Mavisi","Yakut Kırmızısı","Neon Mor","Zümrüt Yeşili","Okyanus Turkuazı",
@@ -2908,15 +2912,30 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         for(int i=0;i<SETTING_NAMES.length;i++){
             if(!wide||i==0||i==3||i==6){cards=row();body.addView(cards);gap(body,8);}
             int index=i;
-            ImageView card=new ImageView(this);
-            card.setImageResource(SETTING_ART[i]);
+            FrameLayout card=new FrameLayout(this);
             card.setContentDescription(tr(SETTING_NAMES[i]));
-            card.setAdjustViewBounds(true);
-            card.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            card.setMaxHeight(dp(wide?Math.max(84,(getResources().getConfiguration().screenHeightDp-145)/3):190));
+            card.setBackground(shape(0xff10202c,0xff4c8494));
+            ImageView illustration=new ImageView(this);
+            illustration.setImageResource(SETTING_ART[i]);
+            illustration.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            FrameLayout.LayoutParams artSlot=new FrameLayout.LayoutParams(dp(wide?106:88),MATCH,Gravity.LEFT|Gravity.CENTER_VERTICAL);
+            artSlot.leftMargin=dp(6);
+            card.addView(illustration,artSlot);
+            LinearLayout caption=column();
+            caption.setGravity(Gravity.CENTER_VERTICAL);
+            TextView heading=text(tr(SETTING_NAMES[i]),wide?17:15,WHITE,true);
+            heading.setMaxLines(2);
+            caption.addView(heading);
+            TextView detail=text(tr(SETTING_DESCRIPTIONS[i]),wide?11:10,0xffc8dce8,false);
+            detail.setMaxLines(2);
+            caption.addView(detail);
+            FrameLayout.LayoutParams captionSlot=new FrameLayout.LayoutParams(MATCH,MATCH);
+            captionSlot.leftMargin=dp(wide?120:100);
+            captionSlot.rightMargin=dp(8);
+            card.addView(caption,captionSlot);
             card.setFocusable(true);
-            artworkFocus(card);
-            LinearLayout.LayoutParams tile=new LinearLayout.LayoutParams(0,WRAP,1);
+            card.setForeground(plaqueFocus());
+            LinearLayout.LayoutParams tile=new LinearLayout.LayoutParams(0,dp(wide?Math.max(84,(getResources().getConfiguration().screenHeightDp-145)/3):138),1);
             if(cards.getChildCount()>0)tile.leftMargin=dp(8);
             cards.addView(card,tile);
             card.setOnClickListener(v->settingsDetail(index));
