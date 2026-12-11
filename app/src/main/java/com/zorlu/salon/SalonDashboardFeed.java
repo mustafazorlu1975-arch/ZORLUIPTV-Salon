@@ -28,7 +28,10 @@ final class SalonDashboardFeed {
     private static final String SEPARATOR="    •    ";
     private static final Pattern CLUB_SUFFIX=Pattern.compile(
         "(?iu)(?: +(?:spor +kulübü|futbol +kulübü|sports +club|football +club|futbol(?= +A\\.?Ş\\.?$)|A\\.?Ş\\.?|S\\.?K\\.?|F\\.?K\\.?|J\\.?K\\.?|F\\.?C\\.?|S\\.?C\\.?))+$");
-    private static final int MAX_TEAM_NAME=24;
+    private static final Pattern LOCATION_TAIL=Pattern.compile("(?iu) +(?:de la|de los|de las|del|de|da|do|das|dos) +\\p{L}.*$");
+    private static final Pattern GENERIC_CLUB_NAME=Pattern.compile(
+        "(?iu)(?:club|atlético|athletic|centro|central|deportivo|nacional|racing|real|sport|sporting|universidad|universitario|uni[oó]n|united|city|fc|cf|ac)(?: +(?:club|atlético|athletic|deportivo|real|sporting|fc|cf|ac))*");
+    private static final int MAX_TEAM_NAME=20;
 
     private SalonDashboardFeed(){}
 
@@ -119,7 +122,12 @@ final class SalonDashboardFeed {
             String homeName=event.optString("homeTeam"), awayName=event.optString("awayTeam");
             if(home==null||away==null||home.isNull("r")||away.isNull("r")
                 ||homeName.isBlank()||awayName.isBlank())continue;
-            String result=shortTeamName(homeName)+" "+home.getInt("r")+"–"+away.getInt("r")+" "+shortTeamName(awayName);
+            String homeLabel=shortTeamName(homeName), awayLabel=shortTeamName(awayName);
+            if(homeLabel.equalsIgnoreCase(awayLabel)){
+                homeLabel=homeName.trim();
+                awayLabel=awayName.trim();
+            }
+            String result=homeLabel+" "+home.getInt("r")+"–"+away.getInt("r")+" "+awayLabel;
             if(phase==1&&live.size()<8)live.add(result);
             if(phase==2&&finished.size()<8)finished.add(result);
         }
@@ -130,6 +138,11 @@ final class SalonDashboardFeed {
     static String shortTeamName(String name){
         String normalized=name.replaceAll("[\\s\\p{Zs}]+"," ").trim();
         String shortName=CLUB_SUFFIX.matcher(normalized).replaceFirst("");
+        Matcher location=LOCATION_TAIL.matcher(shortName);
+        if(location.find()){
+            String core=shortName.substring(0,location.start());
+            if(!GENERIC_CLUB_NAME.matcher(core).matches())shortName=core;
+        }
         if(shortName.codePointCount(0,shortName.length())<=MAX_TEAM_NAME)return shortName;
         int end=shortName.offsetByCodePoints(0,MAX_TEAM_NAME-1);
         int lastSpace=shortName.lastIndexOf(' ',end);

@@ -299,7 +299,7 @@ public final class SalonActivity extends Activity {
     private LinearLayout brand(){
         LinearLayout line=row();
         ImageView logo=new ImageView(this);
-        logo.setImageResource(R.drawable.brand_zorlu_banner);
+        logo.setImageResource(R.drawable.brand_zorlu_mark);
         logo.setContentDescription("ZORLU IPTV");
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         line.addView(logo,new LinearLayout.LayoutParams(dp(compactFilms()?104:150),MATCH));
