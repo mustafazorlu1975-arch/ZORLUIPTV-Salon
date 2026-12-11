@@ -26,6 +26,9 @@ final class SalonDashboardFeed {
     private static final String[] CURRENCIES={"USD","EUR","GBP","CHF","JPY","CAD","AUD","CNY","SAR","AED","SEK","NOK","DKK"};
     private static final String MARKET_UNAVAILABLE="Borsa verisi alınamadı\nDöviz kurları alınamadı";
     private static final String SEPARATOR="    •    ";
+    private static final Pattern CLUB_SUFFIX=Pattern.compile(
+        "(?iu)(?: +(?:spor +kulübü|futbol +kulübü|sports +club|football +club|futbol(?= +A\\.?Ş\\.?$)|A\\.?Ş\\.?|S\\.?K\\.?|F\\.?K\\.?|J\\.?K\\.?|F\\.?C\\.?|S\\.?C\\.?))+$");
+    private static final int MAX_TEAM_NAME=24;
 
     private SalonDashboardFeed(){}
 
@@ -116,12 +119,22 @@ final class SalonDashboardFeed {
             String homeName=event.optString("homeTeam"), awayName=event.optString("awayTeam");
             if(home==null||away==null||home.isNull("r")||away.isNull("r")
                 ||homeName.isBlank()||awayName.isBlank())continue;
-            String result=homeName+" "+home.getInt("r")+"–"+away.getInt("r")+" "+awayName;
+            String result=shortTeamName(homeName)+" "+home.getInt("r")+"–"+away.getInt("r")+" "+shortTeamName(awayName);
             if(phase==1&&live.size()<8)live.add(result);
             if(phase==2&&finished.size()<8)finished.add(result);
         }
         return new String[]{live.isEmpty()?"Şu anda maç yok":String.join(SEPARATOR,live),
             finished.isEmpty()?"Yayımlanmış sonuç yok":String.join(SEPARATOR,finished)};
+    }
+
+    static String shortTeamName(String name){
+        String normalized=name.replaceAll("[\\s\\p{Zs}]+"," ").trim();
+        String shortName=CLUB_SUFFIX.matcher(normalized).replaceFirst("");
+        if(shortName.codePointCount(0,shortName.length())<=MAX_TEAM_NAME)return shortName;
+        int end=shortName.offsetByCodePoints(0,MAX_TEAM_NAME-1);
+        int lastSpace=shortName.lastIndexOf(' ',end);
+        if(lastSpace>=end/2)end=lastSpace;
+        return shortName.substring(0,end)+"…";
     }
 
     private static String read(String url) throws IOException {

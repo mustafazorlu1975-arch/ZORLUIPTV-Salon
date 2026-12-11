@@ -1121,13 +1121,14 @@ public final class SalonActivity extends Activity {
         LinearLayout market=column();
         market.setPadding(dp(6),dp(2),dp(6),dp(2));
         market.setBackground(shape(0xff252018,0xff85633b));
-        SalonTicker indices=addDashboardTicker(market,null,WHITE,23);
-        SalonTicker currencies=addDashboardTicker(market,null,0xffffdf99,23);
+        SalonTicker indices=addDashboardTicker(market,null,WHITE,23,0);
+        SalonTicker currencies=addDashboardTicker(market,null,0xffffdf99,23,0);
         LinearLayout scores=column();
         scores.setPadding(dp(9),dp(3),dp(9),dp(3));
         scores.setBackground(shape(0xff102939,0xff24516a));
-        SalonTicker live=addDashboardTicker(scores,"Canlı",0xff62ed8d,30);
-        SalonTicker finished=addDashboardTicker(scores,"Bitti",0xffff737b,30);
+        int green=0xff62ed8d, red=0xffff737b;
+        SalonTicker live=addDashboardTicker(scores,"CANLI:",green,30,red);
+        SalonTicker finished=addDashboardTicker(scores,"BİTTİ:",red,30,green);
         if(toolbar==null){
             LinearLayout feed=row();
             feed.addView(market,new LinearLayout.LayoutParams(dp(155),MATCH));
@@ -1150,12 +1151,17 @@ public final class SalonActivity extends Activity {
             "Veri alınamadı\nVeri alınamadı",30_000,message->updateDashboardTickers(message,live,finished));
     }
 
-    private SalonTicker addDashboardTicker(LinearLayout panel,String name,int color,int speed){
+    private SalonTicker addDashboardTicker(LinearLayout panel,String name,int color,int speed,int lineColor){
         LinearLayout line=row();
         line.setGravity(Gravity.CENTER_VERTICAL);
         if(name!=null){
             TextView caption=text(name,11,color,true);
             caption.setSingleLine();
+            ColorDrawable underline=new ColorDrawable(lineColor);
+            int width=(int)Math.ceil(caption.getPaint().measureText(caption.getText().toString()));
+            underline.setBounds(0,0,width,dp(2));
+            caption.setCompoundDrawablePadding(dp(1));
+            caption.setCompoundDrawables(null,null,null,underline);
             LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(WRAP,WRAP);
             slot.rightMargin=dp(8);
             line.addView(caption,slot);
