@@ -299,7 +299,7 @@ public final class SalonActivity extends Activity {
     private LinearLayout brand(){
         LinearLayout line=row();
         ImageView logo=new ImageView(this);
-        logo.setImageResource(R.drawable.brand_gold_card);
+        logo.setImageResource(R.drawable.brand_zorlu_banner);
         logo.setContentDescription("ZORLU IPTV");
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         line.addView(logo,new LinearLayout.LayoutParams(dp(compactFilms()?104:150),MATCH));
@@ -1005,15 +1005,15 @@ public final class SalonActivity extends Activity {
         LinearLayout dashboardActions=row();
         LinearLayout.LayoutParams actionsSlot=new LinearLayout.LayoutParams(WRAP,MATCH);
         actionsSlot.leftMargin=dp(12);toolbar.addView(dashboardActions,actionsSlot);
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_search,"Ara",this::search);
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_refresh,"Yenile",()->connect(source,false,null));
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_time,"Uyku Zamanlayıcısı",()->chooseSleepTimer(-1));
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_info,"Uygulama Bilgisi",this::showAppInformation);
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_settings,"Ayarlar",this::settings);
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_user,"Kullanıcı",()->new AlertDialog.Builder(this)
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_search,"Ara","Ara",this::search);
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_refresh,"Yenile","Yenile",()->connect(source,false,null));
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_time,"Zaman","Uyku Zamanlayıcısı",()->chooseSleepTimer(-1));
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_info,"Bilgi","Uygulama Bilgisi",this::showAppInformation);
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_settings,"Ayarlar","Ayarlar",this::settings);
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_user,"Kullanıcı","Kullanıcı",()->new AlertDialog.Builder(this)
             .setTitle(tr("Kullanıcı")).setItems(new String[]{tr("Kullanıcı Ekle"),tr("Kullanıcı Değiştir")},
                 (dialog,choice)->{if(choice==0)setup();else chooseProfile();}).show());
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_exit,"Çıkış",this::confirmExit);
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_exit,"Çıkış","Çıkış",this::confirmExit);
         if(compact){
 
             LinearLayout quickRows=column();
@@ -1201,10 +1201,15 @@ public final class SalonActivity extends Activity {
     }
 
     private final ExecutorService dashboardFeeds=Executors.newFixedThreadPool(2);
-    private void dashboardShortcut(LinearLayout toolbar,TextView focusLabel,int icon,String label,Runnable action){
-        ImageView shortcut=new ImageView(this);
-        shortcut.setImageResource(icon);
-        shortcut.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    private void dashboardShortcut(LinearLayout toolbar,TextView focusLabel,int icon,String caption,String label,Runnable action){
+        TextView shortcut=text(caption,8,WHITE,true);
+        shortcut.setGravity(Gravity.CENTER);
+        shortcut.setSingleLine(true);
+        shortcut.setIncludeFontPadding(false);
+        Drawable illustration=getDrawable(icon);
+        illustration.setBounds(0,0,dp(22),dp(22));
+        shortcut.setCompoundDrawables(null,illustration,null,null);
+        shortcut.setBackground(shape(0xff071826,0xff375961));
         shortcut.setClipToOutline(true);
         shortcut.setFocusable(true);
         shortcut.setOnClickListener(v->action.run());
