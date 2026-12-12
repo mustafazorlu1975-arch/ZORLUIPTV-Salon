@@ -1,50 +1,80 @@
-# ZORLUIPTV Salon Yeni
+<h1 align="center">Zorlu IPTV Salon</h1>
 
-**Büyük ekrana yakışan düzen. Kumandada net kontrol. Telefonda rahat kullanım.**
+<p align="center">
+  <strong>Android TV ve telefonda kendi yayın listenizi izleyin.</strong><br>
+  Maçları yan yana açın, yayın akışına göz atın veya dizinizin sıradaki bölümünü seçin.
+</p>
 
-ZORLUIPTV Salon, kendi yayın kaynağınızı Android TV ve Android telefonda tek bir arayüzde açan bir medya oynatıcısıdır. Canlı TV, film ve dizi katalogları ayrı bölümlerde yer alır. Kumandayla hangi seçenekte olduğunuzu kolayca görün, bir kanala geçmeden önce önizlemesine bakın ve sık izlediklerinize Favoriler’den dönün.
+<p align="center">
+  <a href="https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases"><strong>APK ve sürüm notları ↗</strong></a>
+  &nbsp; · &nbsp; <a href="#kurulum">Kurulum</a>
+  &nbsp; · &nbsp; <a href="#sorular">Sık sorulanlar</a>
+</p>
 
-**[Sürümler](https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases) · [Sorun bildir](https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/issues)**
+![Zorlu IPTV Salon’un Android TV ana ekranında Canlı TV, Filmler ve Diziler kartları, haftalık hava tahmini ve maç skorları](docs/assets/salon-tv.jpg)
 
-## Salon’da neler var?
+**Zorlu IPTV Salon bir medya oynatıcısıdır.** Uygulama kanal, film, dizi veya abonelik sağlamaz. İzlemek için kullanım hakkına sahip olduğunuz bir M3U listesi ya da Xtream hesabı gerekir.
 
-| Özellik | Nasıl çalışır? |
+## Kumandayla neler yapabilirsiniz?
+
+| Menü | Deneyin |
 | --- | --- |
-| **Canlı TV** | Kanal gruplarını gezin, seçili kanalı önizleyin ve uygun kaynaklarda yayın akışını görün. |
-| **Kumanda odağı** | Beyaz çizgi ve siyah dış kenar, kumandanın o anda bulunduğu öğeyi belirginleştirir. |
-| **Favoriler ve Son İzlenenler** | Kanalı menüden favoriye ekleyin. İzlediğiniz canlı kanallara daha sonra geri dönün. |
-| **İsteğe bağlı kanal numaraları** | **Ayarlar → Görünüm** altında numaraları açıp kapatın. |
-| **Filmler ve diziler** | Kaynağınız destekliyorsa türleri, sezonları ve bölümleri ayrı kataloglarda gezin. |
-| **Oynatma seçenekleri** | Görüntü ölçeğini ayarlayın. Yayın desteklediğinde ses dilini ve altyazıyı seçin. |
-| **Kendi kaynağınız** | Xtream bilgileri, M3U bağlantısı veya yerel M3U dosyası ekleyin. |
+| **Canlı TV** | Kanal gruplarını gezin, yayını önizleyin ve sık izlediklerinizi favorilere ekleyin. |
+| **Çoklu Ekran** | İki maçı yan yana açın. Sesi değiştirmek için yön tuşlarıyla diğer yayına geçin. Kaynağınız ve cihazınız destekliyorsa aynı anda dört yayın açabilirsiniz. |
+| **Yayın Rehberi** | Sıradaki programı bulun. Sağlayıcınız arşiv sunuyorsa kaçırdığınız programı **Tekrar İzle** bölümünden açın. |
+| **Filmler ve Diziler** | Türlere göz atın, sezon ve bölüm seçin. Yayın destekliyorsa ses dilini veya altyazıyı değiştirin. |
+| **Ayarlar** | Yazı boyutunu değiştirin, ebeveyn denetimi için PIN belirleyin veya yeni bir kaynak ekleyin. |
 
-## Uygulama içinden
+### Ana ekranda bir bakışta
 
-| Android TV | Android telefon |
-| --- | --- |
-| ![TCL TV’de 4.4.4 kaynak seçimi](10-tv-kurulum.jpg) | <img src="09-telefon-kurulum.jpg" alt="Samsung’da 4.4.4 cihaz seçimi" width="245"> |
+- **Maç sonuçları** · Devam eden maçlar yeşil, bitenler kırmızı satırda görünür. Kısa takım adları ve tireler skorları birbirinden ayırır.
+- **Hava durumu** · Yedi günlük tahmine bakın. Açık havada gündüz güneş, gece yıldızlar görünür. Yağmur, kar ve sis için ayrı animasyonlar vardır.
+- **Piyasalar** · Sterlin dâhil 13 döviz kurunu ve BIST 100, BIST 30, Sınai, Mali ve Hizmetler endekslerini takip edin.
 
-| Ana ekran | Canlı TV |
-| --- | --- |
-| ![Örnek Salon ana ekranı](01-ana-ekran.jpg) | ![Örnek Canlı TV kategorileri ve önizleme](02-canli-tv.jpg) |
+Göstergeler internet bağlantısına ve veri kaynaklarının güncelleme sıklığına bağlıdır. Ekran görüntüsündeki liste ve değerler örnektir.
 
-| Film kataloğu | Dizi kataloğu |
-| --- | --- |
-| ![Örnek film kataloğu](04-filmler.jpg) | ![Örnek dizi kataloğu](05-diziler.jpg) |
+## Kurulum
 
-[Oynatıcı görünümü](03-oynatici.jpg) · [Ayarlar görünümü](07-ayarlar.jpg)
+**Gereksinim** · Android 8.0 veya üzeri, ARM tabanlı Android TV ya da Android telefon.
 
-## İlk kurulum
-
-1. **Sürümler** sayfasından imzalı APK’yı indirin.
+1. [Sürümler sayfasını açın](https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases). İstediğiniz sürümün **Assets** bölümünden `.apk` dosyasını indirip cihazınıza kurun.
 2. Uygulamayı açıp **TV** veya **Telefon** modunu seçin.
-3. Kullanım hakkınız olan yayın kaynağını **Xtream**, **M3U Bağlantısı** veya **Dosyadan Ekle** seçeneğiyle tanımlayın.
-4. Canlı TV, Filmler veya Diziler’e girin. Görünen içerik eklediğiniz kaynağa bağlıdır.
+3. Kaynağınıza uygun yöntemi seçip bilgileri girin.
 
-**Gereksinim:** Android 8.0 ve üzeri. 4.4.4’ün kurulumu ve ilk açılışı TCL Android TV ile Samsung Galaxy A26’da kontrol edildi.
+   | Elinizdeki bilgi | Uygulamada seçin |
+   | --- | --- |
+   | Sunucu adresi, kullanıcı adı ve şifre | **Xtream** |
+   | Oynatma listesi bağlantısı | **M3U Bağlantısı** |
+   | Cihazınızda kayıtlı liste | **Dosyadan Ekle** |
 
-## Destek
+4. **✓** ile kaydedin. Liste yüklenince **Canlı TV**, **Filmler** veya **Diziler** bölümünü açın.
 
-Bir sorun bildirirken cihaz modelini, Android sürümünü, Salon sürümünü ve sorunu gördüğünüz menüyü ekleyin. Yayın bağlantılarını, kullanıcı adlarını veya parolaları herkese açık bir sorun kaydında paylaşmayın.
+## Sorular
 
-Salon bir medya oynatıcısıdır. Kanallar, yayın paketleri veya IPTV aboneliği sunmaz.
+<details>
+<summary><strong>Kanallar var ama filmler ve diziler neden boş?</strong></summary>
+
+Kataloglar eklediğiniz kaynağa bağlıdır. Yalnızca canlı kanallardan oluşan bir listede film ve dizi bölümleri boş kalabilir.
+
+</details>
+
+<details>
+<summary><strong>İkinci bir listeyi nasıl eklerim?</strong></summary>
+
+**Ayarlar → Hesap ve Kaynaklar → Yeni Kaynak Ekle** yolunu izleyin. Yeni listeyi ayırt etmek için bir ad verebilirsiniz.
+
+</details>
+
+<details>
+<summary><strong>Yayın rehberi neden boş?</strong></summary>
+
+Sağlayıcınızın program bilgisi sunduğunu kontrol edin. M3U kullanıyorsanız kaynağınızın **Yayın Rehberi (EPG) bağlantısı** alanına varsa XMLTV adresini girin.
+
+</details>
+
+<details>
+<summary><strong>Bir sorun bildirirken hangi bilgiler gerekli?</strong></summary>
+
+Cihaz modelinizi, Android ve uygulama sürümünüzü, sorunun görüldüğü menüyü ve izlediğiniz adımları belirtin. Kullanıcı adını, şifreyi, yayın bağlantısını ve yedek dosyasını herkese açık paylaşmayın.
+
+</details>
