@@ -3,140 +3,280 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1214">
 <title>Zorlu IPTV Salon • Android TV ve telefon için medya oynatıcısı</title>
-<meta name="description" content="M3U listenizi veya Xtream hesabınızı bağlayın. Android TV ve telefonda canlı yayınlarınızı, filmlerinizi ve dizilerinizi tek yerde izleyin.">
+<meta name="description" content="M3U listenizi veya Xtream hesabınızı bağlayın. Android TV ve telefonda canlı yayınlarınızı, filmlerinizi ve dizilerinizi tek kumanda ile izleyin.">
+<meta name="theme-color" content="#0b1214" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f7f5" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="Zorlu IPTV Salon">
+<meta property="og:description" content="Android TV ve telefon için medya oynatıcısı. Kendi M3U listenizi veya Xtream hesabınızı bağlayın.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/salon-tv.jpg">
+<link rel="icon" href="assets/zorlu.png" type="image/png">
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--mint:#79f5d2;--ivory:#fffaf1;--muted:#bdcbc9;--line:#2b4142;--gold:#f3c882}
-html{scroll-padding-top:1rem}
-body{margin:0;background:radial-gradient(ellipse 70% 38% at 85% 19%,#123e3b 0,transparent 78%),#0b1214;color:var(--ivory);font:normal 17px/1.6 system-ui,"Segoe UI",sans-serif}
-main,header,footer{width:min(1280px,91%);margin:auto}
+:root{
+  color-scheme:light dark;
+  --mint:#0fbfa1; --mint-hi:#12d9b6; --mint-ink:#06231f;
+  --bg:#f4f7f5; --panel:#ffffff; --ivory:#14201d; --muted:#5b6e68; --line:#d8e2de; --gold:#b8842a;
+  --glass:rgba(244,247,245,.85); --shadow:0 24px 60px -30px rgba(10,40,34,.35);
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--mint:#79f5d2; --mint-hi:#a0ffe5; --mint-ink:#06211d; --bg:#0b1214; --panel:#10191b; --ivory:#fffaf1; --muted:#bdcbc9; --line:#2b4142; --gold:#f3c882; --glass:rgba(11,18,20,.82); --shadow:0 35px 44px -36px #000,0 0 70px rgba(63,239,213,.10)}
+}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ivory);font:normal 17px/1.6 system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 70% 38% at 85% 12%,rgba(18,62,59,.35) 0,transparent 75%),radial-gradient(ellipse 55% 32% at 8% 30%,rgba(15,191,161,.10) 0,transparent 70%)}
+main{width:min(1280px,91%);margin:auto}
 a{color:var(--mint);text-underline-offset:.25em}
-a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
-a:hover{color:var(--ivory)}
-header,nav,footer,.actions,.strip{display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
-header{padding:1.4rem 0;border-bottom:1px solid var(--line)}
-header img{width:138px;height:auto;display:block}
-nav a,footer a{font-size:.93rem;color:var(--muted);font-weight:600;text-decoration:none}
-nav a:last-child,footer a{color:var(--mint)}
-h1,h2,h3,p,figure,ol{margin:0}
-h1,h2,h3{line-height:1.1;letter-spacing:-.045em;text-wrap:balance}
-h1{font-size:clamp(3.1rem,5.2vw,5.1rem);line-height:1.04}
+a:hover{color:var(--mint-hi)}
+a:focus-visible,summary:focus-visible,button:focus-visible,.g-item:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:8px}
+h1,h2,h3,p,figure,ol,ul{margin:0}
+h1,h2,h3{line-height:1.12;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(2.9rem,5.4vw,5rem);line-height:1.04}
 h1 span{color:var(--mint);display:block}
-h2{font-size:clamp(2rem,3.8vw,3.4rem)}
-h3{font-size:1.37rem;letter-spacing:-.025em}
+h2{font-size:clamp(2rem,3.6vw,3.1rem)}
+h3{font-size:1.28rem;letter-spacing:-.02em}
 p{color:var(--muted);text-wrap:pretty}
 strong{color:var(--ivory)}
-.kicker{color:var(--gold);font-weight:700;font-size:.79rem;letter-spacing:.13em;margin-bottom:1rem}
-.hero{display:grid;align-items:center;gap:4%;grid-template-columns:36% 60%;padding:clamp(3rem,7vw,6rem) 0 3.5rem}
-.intro{margin:1.35rem 0 1.7rem;max-width:39ch;font-size:1.1rem}
-.actions{justify-content:flex-start;flex-wrap:wrap;gap:1.3rem}
-.cta{display:inline-flex;align-items:center;justify-content:center;gap:1.25rem;background:var(--mint);color:#06211d;border-radius:10px;font-weight:750;text-decoration:none;padding:.85rem 1.3rem}
-.cta:hover{color:#061b17;background:#a0ffe5}
-.screen{display:block;position:relative;box-shadow:0 35px 44px -36px #000,0 0 70px #3fefd51a;outline:1px solid #6d8180;border:7px solid #080b0c;border-radius:12px;overflow:hidden}
-.screen img{display:block;width:100%;height:auto}
-figcaption{display:flex;justify-content:space-between;gap:10px;color:#aec3bf;font-size:.83rem;margin-top:.85rem}
-.strip{border-block:1px solid var(--line);padding:1.25rem 0;gap:1.4rem}
-.strip p{max-width:86ch;font-size:1rem}
+.kicker{color:var(--gold);font-weight:700;font-size:.79rem;letter-spacing:.14em;margin-bottom:1rem}
+.skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.skip:focus{position:fixed;left:1rem;top:1rem;width:auto;height:auto;background:var(--mint);color:var(--mint-ink);padding:.6rem 1rem;border-radius:8px;z-index:100;font-weight:700}
+/* header */
+header{position:sticky;top:0;z-index:50;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hdr-in{width:min(1280px,91%);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:.85rem 0}
+header img.logo{width:138px;height:auto;display:block}
+nav{display:flex;align-items:center;gap:1.6rem}
+nav a{font-size:.93rem;color:var(--muted);font-weight:600;text-decoration:none}
+nav a:hover{color:var(--ivory)}
+nav a.cta-nav{background:var(--mint);color:var(--mint-ink);padding:.55rem 1.05rem;border-radius:999px;font-weight:750}
+nav a.cta-nav:hover{background:var(--mint-hi)}
+/* hero */
+.hero{display:grid;align-items:center;gap:4%;grid-template-columns:38% 58%;padding:clamp(3rem,7vw,5.5rem) 0 3rem}
+.intro{margin:1.35rem 0 1.6rem;max-width:42ch;font-size:1.12rem}
+.badges{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:1.5rem;list-style:none;padding:0}
+.badges li{font-size:.82rem;font-weight:650;color:var(--mint);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:.32rem .85rem}
+.actions{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;background:linear-gradient(135deg,var(--mint-hi),var(--mint));color:var(--mint-ink);border-radius:999px;font-weight:750;text-decoration:none;padding:.9rem 1.7rem;box-shadow:0 16px 32px -16px rgba(15,191,161,.55);transition:transform .18s ease}
+.cta:hover{transform:translateY(-2px)}
+.cta-ghost{font-weight:650;text-decoration:none}
+.screen{display:block;position:relative;box-shadow:var(--shadow);outline:1px solid var(--line);border:7px solid #080b0c;border-radius:14px;overflow:hidden}
+.screen img{display:block;width:100%;height:auto;transition:transform .4s ease}
+.screen:hover img{transform:scale(1.02)}
+figcaption{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.83rem;margin-top:.85rem}
+/* strip */
+.strip{display:flex;align-items:center;justify-content:space-between;gap:1.4rem;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:1.4rem 1.6rem}
+.strip p{max-width:88ch;font-size:1rem}
 .strip span{color:var(--gold);font-weight:650;white-space:nowrap}
-section:not(.hero){padding:clamp(3.5rem,6vw,5rem) 0;border-bottom:1px solid var(--line)}
-.columns{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin-top:2.5rem;padding:0;list-style:none}
-.columns h3{margin:.7rem 0}
-.columns p{font-size:1rem}
-.num{font-size:.9rem;color:var(--mint);font-weight:750;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+section:not(.hero){padding:clamp(3.2rem,6vw,4.5rem) 0;border-bottom:1px solid var(--line)}
+/* feature cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:2.4rem;list-style:none;padding:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1.7rem;transition:transform .2s ease,border-color .2s ease}
+.card:hover{transform:translateY(-4px);border-color:var(--mint)}
+.card .ico{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--mint-hi),var(--mint));margin-bottom:1rem}
+.card .ico svg{width:26px;height:26px;stroke:var(--mint-ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card h3{margin:.5rem 0 .55rem}
+.card p{font-size:1rem}
+.num{font-size:.8rem;color:var(--mint);font-weight:750;letter-spacing:.14em;font-variant-numeric:tabular-nums}
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:2.4rem;list-style:none;padding:0}
+.g-item{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#080b0c;cursor:zoom-in}
+.g-item img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:16/9;transition:transform .35s ease}
+.g-item:hover img{transform:scale(1.05)}
+.g-cap{font-size:.92rem;color:var(--muted);margin-top:.6rem}
+.g-cap strong{color:var(--ivory)}
+/* multi */
+.multi{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:2.4rem}
+.pane{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:1.7rem;text-align:center}
+.pane .screens{display:flex;gap:.6rem;justify-content:center;margin:1rem 0}
+.pane .s{border-radius:8px;background:linear-gradient(160deg,var(--mint-hi),var(--mint));color:var(--mint-ink);font-weight:800;display:grid;place-items:center}
+.pane .s.sm{width:86px;height:56px;font-size:.85rem}
+.pane .s.lg{width:150px;height:56px;font-size:.95rem}
+.pane h3{margin-bottom:.5rem}
+.pane p{font-size:1rem}
+/* dashboard faq */
 .tour{display:grid;grid-template-columns:38% 1fr;gap:7%}
-.tour h2{max-width:13ch}
-details{border-top:1px solid var(--line);padding:1rem 0}
+.tour h2{max-width:14ch}
+details{border-top:1px solid var(--line);padding:1.15rem 0}
 details:first-child{border:0;padding-top:0}
 details:last-child{padding-bottom:0}
-summary{cursor:pointer;list-style:none;font-weight:650;font-size:1.2rem;color:var(--ivory);display:flex;gap:1.5rem;justify-content:space-between;align-items:center}
+summary{cursor:pointer;list-style:none;font-weight:650;font-size:1.18rem;color:var(--ivory);display:flex;gap:1.5rem;justify-content:space-between;align-items:center}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"+";color:var(--mint);font-size:1.4rem}
-details[open] summary:after{content:"−"}
+summary::after{content:"+";color:var(--mint);font-size:1.5rem;line-height:1}
+details[open] summary::after{content:"−"}
 details p{margin:.6rem 2rem 0 0}
-#kurulum .columns{margin-bottom:2.3rem}
-footer{padding:2rem 0 3rem;font-size:.9rem}
+/* kurulum timeline */
+.timeline{margin-top:2.4rem;list-style:none;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;left:23px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--mint),var(--line))}
+.timeline li{position:relative;padding:0 0 2rem 4.2rem}
+.timeline .dot{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;background:var(--panel);border:2px solid var(--mint);color:var(--mint);font-weight:800;font-size:1.05rem;display:grid;place-items:center}
+.timeline h3{margin:.4rem 0 .5rem}
+.timeline p{max-width:72ch}
+.kurulum-cta{margin-top:.5rem}
+/* footer */
+footer{width:min(1280px,91%);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;padding:2rem 0 3rem;font-size:.9rem;color:var(--muted)}
+footer nav{gap:1.2rem}
+footer a{color:var(--muted);font-weight:600;text-decoration:none}
+footer a:hover{color:var(--ivory)}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:90;background:rgba(4,8,9,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1rem;padding:1.5rem}
+.lb.open{display:flex}
+.lb img{max-width:min(1200px,94vw);max-height:80vh;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.lb-cap{color:#d7e5e0;font-size:.95rem;text-align:center}
+.lb-btns{display:flex;gap:.8rem}
+.lb button{background:var(--mint);color:var(--mint-ink);border:0;border-radius:999px;font-weight:750;padding:.6rem 1.2rem;cursor:pointer;font-size:.95rem}
+.lb button.ghost{background:transparent;color:#d7e5e0;border:1px solid #3c5552}
+/* toast */
+.toast{position:fixed;left:50%;bottom:1.4rem;transform:translate(-50%,140%);z-index:95;background:var(--mint);color:var(--mint-ink);font-weight:700;border-radius:999px;padding:.75rem 1.5rem;box-shadow:0 18px 40px -14px rgba(0,0,0,.5);transition:transform .3s ease;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
 @media(max-width:950px){
-.hero{display:flex;flex-direction:column;align-items:stretch;gap:2.5rem;padding:3.2rem 0}
-h1 span{display:inline}
-.intro{max-width:60ch}
-.columns{grid-template-columns:1fr;gap:1.7rem}
-.columns h3{margin:.25rem 0 .6rem}
-.tour{grid-template-columns:1fr;gap:2.1rem}
-.tour h2{max-width:none}
+  .hero{display:flex;flex-direction:column;align-items:stretch;gap:2.5rem;padding:3rem 0}
+  h1 span{display:inline}
+  .intro{max-width:62ch}
+  .cards,.gallery{grid-template-columns:1fr 1fr}
+  .card{padding:1.4rem}
+  .multi{grid-template-columns:1fr}
+  .tour{grid-template-columns:1fr;gap:2rem}
+  .tour h2{max-width:none}
 }
 @media(max-width:630px){
-body{font-size:16px}
-header{padding:1rem 0}
-header img{width:95px}
-header,nav{gap:.8rem}
-nav a{font-size:.85rem}
-nav a:first-child{display:none}
-.strip,footer{display:block}
-.strip span,footer a{display:inline-block;margin-top:.65rem}
-h1{font-size:clamp(2.6rem,10.2vw,3.6rem)}
-.actions{gap:1rem}
-.intro{font-size:1.03rem}
-.screen{border-width:4px}
-figcaption{font-size:.75rem}
+  body{font-size:16px}
+  header img.logo{width:102px}
+  nav a:not(.cta-nav){display:none}
+  .cards,.gallery{grid-template-columns:1fr}
+  .strip,footer{flex-direction:column;align-items:flex-start}
+  .strip span{display:inline-block}
+  h1{font-size:clamp(2.5rem,10vw,3.4rem)}
+  .screen{border-width:4px}
+  figcaption{font-size:.75rem}
+  .timeline li{padding-left:3.6rem}
+  .timeline::before{left:19px}
+  .timeline .dot{width:40px;height:40px;font-size:.95rem}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none !important;animation:none !important}
 }
 </style>
 </head>
 <body id="ust">
+<a class="skip" href="#icerik">İçeriğe geç</a>
 <header>
-  <img src="assets/zorlu.png" alt="Zorlu IPTV" width="600" height="240">
-  <nav aria-label="Ana menü">
-    <a href="#ozellikler">Özellikler</a>
-    <a href="#kurulum">Kurulum</a>
-    <a href="https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases">Sürümler ↗</a>
-  </nav>
+  <div class="hdr-in">
+    <a href="#ust" aria-label="Zorlu IPTV Salon — ana sayfa"><img class="logo" src="assets/zorlu.png" alt="Zorlu IPTV" width="600" height="240"></a>
+    <nav aria-label="Ana menü">
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#galeri">Galeri</a>
+      <a href="#kurulum">Kurulum</a>
+      <a href="#sorular">S.S.S</a>
+      <a class="cta-nav" href="https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases">APK İndir ↗</a>
+    </nav>
+  </div>
 </header>
-<main>
+<main id="icerik">
 <section class="hero" aria-label="Zorlu IPTV Salon">
   <div>
     <p class="kicker">ZORLU IPTV SALON</p>
     <h1>Kendi listeniz. <span>Tek kumanda.</span></h1>
     <p class="intro">M3U listenizi ya da Xtream hesabınızı Android TV veya telefonunuza bağlayın. İki maçı yan yana izleyin, yayın akışına göz atın veya dizinizin sıradaki bölümünü seçin.</p>
+    <ul class="badges" aria-label="Uyumluluk">
+      <li>Android TV</li><li>Telefon</li><li>Android 8.0+</li><li>ARM</li><li>v4.4.9</li>
+    </ul>
     <div class="actions">
-      <a class="cta" href="https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases">APK sürümleri <span aria-hidden="true">↗</span></a>
-      <a href="#kurulum">Nasıl kurulur?</a>
+      <a class="cta" href="https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases">APK Sürümlerini Aç <span aria-hidden="true">↗</span></a>
+      <a class="cta-ghost" href="#kurulum">Nasıl kurulur?</a>
     </div>
   </div>
   <figure>
-    <a class="screen" href="assets/salon-tv.jpg" aria-label="TV ekranını tam boyutta aç">
+    <a class="screen" href="assets/salon-tv.jpg" data-cap="Android TV ana ekranı — maç skorları, hava durumu ve Canlı TV, Filmler, Diziler kartları" aria-label="TV ekranını tam boyutta aç">
       <img src="assets/salon-tv.jpg" width="1920" height="1080" fetchpriority="high" alt="Android TV ekranında maç skorları, yedi günlük hava tahmini ve Canlı TV, Filmler, Diziler kartları">
     </a>
-    <figcaption>Android TV ana ekranı <a href="assets/salon-tv.jpg">Tam boyutta aç ↗</a></figcaption>
+    <figcaption>Android TV ana ekranı <a href="assets/salon-tv.jpg" data-cap="Android TV ana ekranı">Tam boyutta aç ↗</a></figcaption>
   </figure>
 </section>
 <div class="strip">
-  <p><strong>Başlamak için kendi listenizi ekleyin.</strong> Salon bir medya oynatıcısıdır. Kanal, film, dizi veya abonelik sağlamaz. Yalnızca kullanım hakkınız olan kaynakları ekleyin.</p>
+  <p><strong>Başlamak için kendi listenizi ekleyin.</strong> Salon bir medya oynatıcısıdır. Kanal, film, dizi veya abonelik sağlamaz; yalnızca kullanım hakkınız olan kaynakları ekleyin.</p>
   <span>Android 8.0+ · ARM</span>
 </div>
+
 <section id="ozellikler">
   <p class="kicker">İZLEME SEÇENEKLERİ</p>
   <h2>Bu akşam ne izlemek istersiniz?</h2>
-  <div class="columns">
-    <article>
+  <ul class="cards">
+    <li class="card">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5z"/><path d="M8 21h8M12 18v3"/></svg></span>
       <span class="num">01 / CANLI TV</span>
       <h3>Yayına geçmeden göz atın</h3>
-      <p>Kanalı önizleyin ve sık izlediklerinizi favorilere ekleyin. Sağlayıcınız destekliyorsa yayın rehberine bakın veya kaçırdığınız programı Tekrar İzle ile açın.</p>
-    </article>
-    <article>
+      <p>Kanalı önizleyin, sık izlediklerinizi favorilere ekleyin. Sağlayıcınız destekliyorsa yayın rehberine bakın veya kaçırdığınız programı Tekrar İzle ile açın.</p>
+    </li>
+    <li class="card">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="12" rx="1.5"/><rect x="13" y="5" width="8" height="12" rx="1.5"/></svg></span>
       <span class="num">02 / ÇOKLU EKRAN</span>
       <h3>İki maçı yan yana açın</h3>
       <p>Sesi değiştirmek için kumandayla diğer yayını seçin. Cihazınız ve kaynağınız destekliyorsa altı yerleşimden birini seçerek aynı anda dört yayın izleyebilirsiniz.</p>
-    </article>
-    <article>
+    </li>
+    <li class="card">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M10 21h4M12 18v3M10 9.5l5 2.5-5 2.5z"/></svg></span>
       <span class="num">03 / FİLMLER VE DİZİLER</span>
       <h3>Sezonu ve bölümü seçin</h3>
       <p>Kaynağınızdaki filmlere türlerine göre göz atın. Dizilerde sezonları ve bölümleri gezin. Yayın destekliyorsa ses dilini ve altyazıyı değiştirin.</p>
-    </article>
+    </li>
+    <li class="card">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+      <span class="num">04 / YAYIN REHBERİ</span>
+      <h3>Sıradaki programı bulun</h3>
+      <p>Sağlayıcınız EPG sunuyorsa program akışına göz atın. M3U kullanıyorsanız EPG (XMLTV) adresinizi kaynak ayarlarından ekleyin; arşiv destekleniyorsa <strong>Tekrar İzle</strong> ile kaçırdığınız programı açın.</p>
+    </li>
+    <li class="card">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5z"/></svg></span>
+      <span class="num">05 / SKOR + HAVA + PİYASALAR</span>
+      <h3>Ana ekranda bir bakışta</h3>
+      <p>Devam eden maçlar yeşil, bitenler kırmızı satırda. Yedi günlük hava tahmini; açık havada gündüz güneş, gece yıldızlar. Sterlin dâhil 13 döviz kuru ve BIST endeksleri.</p>
+    </li>
+    <li class="card">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.6"/></svg></span>
+      <span class="num">06 / AYARLAR</span>
+      <h3>Kontrol sizde</h3>
+      <p>Yazı boyutunu değiştirin, ebeveyn denetimi için PIN belirleyin, yeni kaynak ekleyin. Birden fazla listeniz varsa hepsini tek uygulamada yönetin.</p>
+    </li>
+  </ul>
+</section>
+
+<section id="galeri">
+  <p class="kicker">GALERİ</p>
+  <h2>Ekranlar</h2>
+  <p style="margin-top:.8rem;max-width:70ch">Görüntüyü büyütmek için tıklayın.</p>
+  <ul class="gallery">
+    <li><a class="g-item" href="assets/gallery/ana-ekran.jpg" data-cap="Ana ekran — skorlar, hava durumu ve menü kartları"><img src="assets/gallery/ana-ekran.jpg" width="1920" height="1080" loading="lazy" alt="Zorlu IPTV Salon ana ekranı"></a><p class="g-cap"><strong>Ana ekran</strong> · Skorlar, hava, piyasalar</p></li>
+    <li><a class="g-item" href="assets/gallery/canli-tv.jpg" data-cap="Canlı TV — kanal grupları ve önizleme"><img src="assets/gallery/canli-tv.jpg" width="1920" height="1080" loading="lazy" alt="Canlı TV ekranı"></a><p class="g-cap"><strong>Canlı TV</strong> · Gruplar ve önizleme</p></li>
+    <li><a class="g-item" href="assets/gallery/oynatici.jpg" data-cap="Oynatıcı — tam ekran yayın görünümü"><img src="assets/gallery/oynatici.jpg" width="1920" height="1080" loading="lazy" alt="Oynatıcı ekranı"></a><p class="g-cap"><strong>Oynatıcı</strong> · Tam ekran yayın</p></li>
+    <li><a class="g-item" href="assets/gallery/filmler.jpg" data-cap="Filmler — türlere göre katalog"><img src="assets/gallery/filmler.jpg" width="1920" height="1080" loading="lazy" alt="Filmler ekranı"></a><p class="g-cap"><strong>Filmler</strong> · Tür bazlı katalog</p></li>
+    <li><a class="g-item" href="assets/gallery/diziler.jpg" data-cap="Diziler — sezon ve bölüm seçimi"><img src="assets/gallery/diziler.jpg" width="1920" height="1080" loading="lazy" alt="Diziler ekranı"></a><p class="g-cap"><strong>Diziler</strong> · Sezon ve bölüm</p></li>
+    <li><a class="g-item" href="assets/gallery/ayarlar.jpg" data-cap="Ayarlar — yazı boyutu, PIN ve kaynak yönetimi"><img src="assets/gallery/ayarlar.jpg" width="1920" height="1080" loading="lazy" alt="Ayarlar ekranı"></a><p class="g-cap"><strong>Ayarlar</strong> · PIN, yazı boyutu, kaynaklar</p></li>
+    <li><a class="g-item" href="assets/gallery/tv-kurulum.jpg" data-cap="TV kurulumu — cihaz seçimi ve kaynak ekleme"><img src="assets/gallery/tv-kurulum.jpg" width="1920" height="1080" loading="lazy" alt="Android TV kurulum ekranı"></a><p class="g-cap"><strong>TV kurulumu</strong> · Cihaz ve kaynak</p></li>
+    <li><a class="g-item" href="assets/gallery/telefon-kurulum.jpg" data-cap="Telefon kurulumu — Telefon modu seçim ekranı"><img src="assets/gallery/telefon-kurulum.jpg" width="2340" height="1080" loading="lazy" alt="Telefon kurulum ekranı"></a><p class="g-cap"><strong>Telefon kurulumu</strong> · Telefon modu</p></li>
+  </ul>
+</section>
+
+<section id="coklu">
+  <p class="kicker">ÇOKLU EKRAN</p>
+  <h2>İki maç, tek ekran</h2>
+  <div class="multi">
+    <figure class="pane">
+      <div class="screens" aria-hidden="true"><span class="s lg">MAÇ 1</span><span class="s lg">MAÇ 2</span></div>
+      <figcaption style="justify-content:center;margin-top:0"><strong>Yana yana</strong>&nbsp;· 2 yayın</figcaption>
+      <p style="margin-top:.6rem">İki maçı aynı anda açın. Sesi değiştirmek için yön tuşlarıyla diğer yayına geçin.</p>
+    </figure>
+    <figure class="pane">
+      <div class="screens" aria-hidden="true"><span class="s sm">1</span><span class="s sm">2</span><span class="s sm">3</span><span class="s sm">4</span></div>
+      <figcaption style="justify-content:center;margin-top:0"><strong>Dört yayın</strong>&nbsp;· cihaz ve kaynak destekliyorsa</figcaption>
+      <p style="margin-top:.6rem">Kaynağınız ve cihazınız destekliyorsa aynı anda dört yayın açabilirsiniz. Altı yerleşimden birini seçin.</p>
+    </figure>
   </div>
 </section>
-<section class="tour" aria-labelledby="ana-ekran">
-  <div><p class="kicker">ANA EKRAN</p><h2 id="ana-ekran">Skorlar, hava ve piyasalar</h2></div>
+
+<section class="tour" id="sorular">
+  <div><p class="kicker">ANA EKRAN</p><h2>Skorlar, hava ve piyasalar</h2></div>
   <div>
     <details open>
       <summary>Maç kaç kaç?</summary>
@@ -150,19 +290,80 @@ figcaption{font-size:.75rem}
       <summary>Piyasalarda ne oldu?</summary>
       <p>Sterlin dâhil 13 döviz kuruna ve BIST 100, BIST 30, Sınai, Mali ve Hizmetler endekslerine göz atın. Veriler internet bağlantısına ve kaynakların güncelleme sıklığına bağlıdır.</p>
     </details>
+    <details>
+      <summary>Kanallar var ama filmler ve diziler neden boş?</summary>
+      <p>Kataloglar eklediğiniz kaynağa bağlıdır. Yalnızca canlı kanallardan oluşan bir listede film ve dizi bölümleri boş kalabilir.</p>
+    </details>
+    <details>
+      <summary>İkinci bir listeyi nasıl eklerim?</summary>
+      <p><strong>Ayarlar → Hesap ve Kaynaklar → Yeni Kaynak Ekle</strong> yolunu izleyin. Yeni listeyi ayırt etmek için bir ad verebilirsiniz.</p>
+    </details>
+    <details>
+      <summary>Yayın rehberi neden boş?</summary>
+      <p>Sağlayıcınızın program bilgisi sunduğunu kontrol edin. M3U kullanıyorsanız kaynağınızın <strong>Yayın Rehberi (EPG) bağlantısı</strong> alanına varsa XMLTV adresini girin.</p>
+    </details>
   </div>
 </section>
+
 <section id="kurulum">
   <p class="kicker">KURULUM</p>
   <h2>İlk yayınınızı açın</h2>
-  <ol class="columns">
-    <li><span class="num">01</span><h3>APK’yı kurun</h3><p>GitHub Sürümler sayfasında istediğiniz sürümün <strong>Assets</strong> bölümünü açın. APK dosyasını indirip Android cihazınıza kurun.</p></li>
-    <li><span class="num">02</span><h3>Cihazınızı seçin</h3><p>Uygulamayı açın. Kumandayla kullanım için <strong>TV</strong>, dokunmatik ekranda kullanım için <strong>Telefon</strong> modunu seçin.</p></li>
-    <li><span class="num">03</span><h3>Listenizi bağlayın</h3><p><strong>Xtream</strong> bilgilerinizi veya <strong>M3U Bağlantısı</strong> adresini girin. Yerel liste için <strong>Dosyadan Ekle</strong> seçeneğini kullanın. ✓ ile kaydedin.</p></li>
+  <ol class="timeline">
+    <li><span class="dot" aria-hidden="true">1</span><h3>APK’yı kurun</h3><p>GitHub Sürümler sayfasında istediğiniz sürümün <strong>Assets</strong> bölümünü açın. APK dosyasını indirip Android cihazınıza kurun.</p></li>
+    <li><span class="dot" aria-hidden="true">2</span><h3>Cihazınızı seçin</h3><p>Uygulamayı açın. Kumandayla kullanım için <strong>TV</strong>, dokunmatik ekranda kullanım için <strong>Telefon</strong> modunu seçin.</p></li>
+    <li><span class="dot" aria-hidden="true">3</span><h3>Listenizi bağlayın</h3><p><strong>Xtream</strong> bilgilerinizi (sunucu, kullanıcı adı, şifre) veya <strong>M3U Bağlantısı</strong> adresini girin. Yerel liste için <strong>Dosyadan Ekle</strong> seçeneğini kullanın. <strong>✓</strong> ile kaydedin; liste yüklenince Canlı TV, Filmler veya Diziler bölümünü açın.</p></li>
   </ol>
-  <a class="cta" href="https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases">GitHub sürümlerini aç <span aria-hidden="true">↗</span></a>
+  <div class="kurulum-cta">
+    <a class="cta" href="https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases">GitHub Sürümlerini Aç <span aria-hidden="true">↗</span></a>
+  </div>
 </section>
 </main>
-<footer><p>Zorlu IPTV Salon · Ekran görüntüsündeki içerik ve değerler örnektir.</p><a href="#ust">Başa dön ↑</a></footer>
+<footer>
+  <p>Zorlu IPTV Salon · Ekran görüntülerindeki içerik ve değerler örnektir.</p>
+  <nav aria-label="Alt menü">
+    <a href="#ozellikler">Özellikler</a><a href="#galeri">Galeri</a><a href="#kurulum">Kurulum</a><a href="https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases">Sürümler ↗</a><a href="#ust">Başa dön ↑</a>
+  </nav>
+</footer>
+
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Görüntü büyütme">
+  <img id="lbImg" src="" alt="">
+  <p class="lb-cap" id="lbCap"></p>
+  <div class="lb-btns">
+    <button type="button" id="lbPrev">← Önceki</button>
+    <button type="button" id="lbClose" class="ghost">Kapat ✕</button>
+    <button type="button" id="lbNext">Sonraki →</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var lb=document.getElementById('lightbox'), img=document.getElementById('lbImg'), cap=document.getElementById('lbCap');
+  var items=Array.prototype.slice.call(document.querySelectorAll('[data-cap]'));
+  var cur=0, lastFocus=null;
+  function show(i){
+    cur=(i+items.length)%items.length;
+    var a=items[cur];
+    img.src=a.getAttribute('href'); img.alt=a.getAttribute('data-cap')||'';
+    cap.textContent=a.getAttribute('data-cap')||'';
+  }
+  function open(i,btn){ lastFocus=btn||null; show(i); lb.classList.add('open'); document.body.style.overflow='hidden'; document.getElementById('lbClose').focus(); }
+  function close(){ lb.classList.remove('open'); document.body.style.overflow=''; if(lastFocus) lastFocus.focus(); }
+  items.forEach(function(a,i){ a.addEventListener('click',function(e){ e.preventDefault(); open(i,a); }); });
+  document.getElementById('lbClose').addEventListener('click',close);
+  document.getElementById('lbPrev').addEventListener('click',function(){show(cur-1)});
+  document.getElementById('lbNext').addEventListener('click',function(){show(cur+1)});
+  lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('open')) return;
+    if(e.key==='Escape') close();
+    else if(e.key==='ArrowLeft') show(cur-1);
+    else if(e.key==='ArrowRight') show(cur+1);
+  });
+  var toast=document.getElementById('toast'), t;
+  function notify(msg){ toast.textContent=msg; toast.classList.add('show'); clearTimeout(t); t=setTimeout(function(){toast.classList.remove('show')},2200); }
+  document.querySelectorAll('a[href*="/releases"]').forEach(function(a){ a.addEventListener('click',function(){ notify('GitHub Sürümler sayfası açılıyor…'); }); });
+})();
+</script>
 </body>
 </html>

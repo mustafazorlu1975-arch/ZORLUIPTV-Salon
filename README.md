@@ -1,5 +1,7 @@
 <h1 align="center">Zorlu IPTV Salon</h1>
 
+<p align="center">`Android TV` · `Telefon` · `Android 8.0+` · `ARM` · `v4.4.9`</p>
+
 <p align="center">
   <strong>Android TV ve telefonda kendi yayın listenizi izleyin.</strong><br>
   Maçları yan yana açın, yayın akışına göz atın veya dizinizin sıradaki bölümünü seçin.
@@ -32,6 +34,25 @@
 - **Piyasalar** · Sterlin dâhil 13 döviz kurunu ve BIST 100, BIST 30, Sınai, Mali ve Hizmetler endekslerini takip edin.
 
 Göstergeler internet bağlantısına ve veri kaynaklarının güncelleme sıklığına bağlıdır. Ekran görüntüsündeki liste ve değerler örnektir.
+
+
+## Ekran görüntüleri
+
+|Ana ekran|Canlı TV|
+|---|---|
+|![Ana ekran](docs/assets/gallery/ana-ekran.jpg)|![Canlı TV](docs/assets/gallery/canli-tv.jpg)|
+
+|Oynatıcı|Filmler|
+|---|---|
+|![Oynatıcı](docs/assets/gallery/oynatici.jpg)|![Filmler](docs/assets/gallery/filmler.jpg)|
+
+|Diziler|Ayarlar|
+|---|---|
+|![Diziler](docs/assets/gallery/diziler.jpg)|![Ayarlar](docs/assets/gallery/ayarlar.jpg)|
+
+|Telefon kurulumu|TV kurulumu|
+|---|---|
+|![Telefon](docs/assets/gallery/telefon-kurulum.jpg)|![TV](docs/assets/gallery/tv-kurulum.jpg)|
 
 ## Kurulum
 
