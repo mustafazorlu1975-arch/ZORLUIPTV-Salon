@@ -1,8 +1,8 @@
-# ZORLUIPTV Salon Yeni
+# ZORLU IPTV SALON
 
 **Büyük ekrana yakışan düzen. Kumandada net kontrol. Telefonda rahat kullanım.**
 
-ZORLUIPTV Salon, kendi yayın kaynağınızı Android TV ve Android telefonda tek bir arayüzde açan bir medya oynatıcısıdır. Canlı TV, film ve dizi katalogları ayrı bölümlerde yer alır. Kumandayla hangi seçenekte olduğunuzu kolayca görün, bir kanala geçmeden önce önizlemesine bakın ve sık izlediklerinize Favoriler’den dönün.
+ZORLU IPTV SALON, kendi yayın kaynağınızı Android TV ve Android telefonda tek bir arayüzde açan bir medya oynatıcısıdır. Canlı TV, film ve dizi katalogları ayrı bölümlerde yer alır. Kumandayla hangi seçenekte olduğunuzu kolayca görün, bir kanala geçmeden önce önizlemesine bakın ve sık izlediklerinize Favoriler’den dönün.
 
 **[Sürümler](https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases) · [Sorun bildir](https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/issues)**
 
@@ -22,7 +22,7 @@ ZORLUIPTV Salon, kendi yayın kaynağınızı Android TV ve Android telefonda te
 
 | Android TV | Android telefon |
 | --- | --- |
-| ![TCL TV’de 4.4.4 kaynak seçimi](10-tv-kurulum.jpg) | <img src="09-telefon-kurulum.jpg" alt="Samsung’da 4.4.4 cihaz seçimi" width="245"> |
+| ![TCL TV’de kaynak seçimi](10-tv-kurulum.jpg) | <img src="09-telefon-kurulum.jpg" alt="Samsung’da cihaz seçimi" width="245"> |
 
 | Ana ekran | Canlı TV |
 | --- | --- |
@@ -36,12 +36,12 @@ ZORLUIPTV Salon, kendi yayın kaynağınızı Android TV ve Android telefonda te
 
 ## İlk kurulum
 
-1. **Sürümler** sayfasından imzalı APK’yı indirin.
+1. [Son sürümü](https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases/latest) açın. Güncelleme için uygulama içindeki sürüm denetimini kullanın.
 2. Uygulamayı açıp **TV** veya **Telefon** modunu seçin.
 3. Kullanım hakkınız olan yayın kaynağını **Xtream**, **M3U Bağlantısı** veya **Dosyadan Ekle** seçeneğiyle tanımlayın.
 4. Canlı TV, Filmler veya Diziler’e girin. Görünen içerik eklediğiniz kaynağa bağlıdır.
 
-**Gereksinim:** Android 8.0 ve üzeri. 4.4.4’ün kurulumu ve ilk açılışı TCL Android TV ile Samsung Galaxy A26’da kontrol edildi.
+**Gereksinim:** Android 8.0 ve üzeri.
 
 ## Destek
 
