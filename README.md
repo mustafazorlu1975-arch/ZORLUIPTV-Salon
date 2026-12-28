@@ -1,6 +1,12 @@
 # ZORLU IPTV SALON
 
-**Büyük ekrana yakışan düzen. Kumandada net kontrol. Telefonda rahat kullanım.**
+**Kendi listen. Senin salonun.**
+
+İki maç aynı saatte mi başlıyor? Çoklu Ekran ile iki kanalı yan yana izle. Eşzamanlı izleme cihaz ve sağlayıcı desteğine bağlıdır.
+
+[**Android TV ve telefon için indir →**](https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases/latest) · [Kurulum](#ilk-kurulum)
+
+![Salon ana menüsünden örnek](docs/assets/salon-tv.jpg)
 
 ZORLU IPTV SALON, kendi yayın kaynağınızı Android TV ve Android telefonda tek bir arayüzde açan bir medya oynatıcısıdır. Canlı TV, film ve dizi katalogları ayrı bölümlerde yer alır. Kumandayla hangi seçenekte olduğunuzu kolayca görün, bir kanala geçmeden önce önizlemesine bakın ve sık izlediklerinize Favoriler’den dönün.
 
@@ -41,10 +47,14 @@ ZORLU IPTV SALON, kendi yayın kaynağınızı Android TV ve Android telefonda t
 3. Kullanım hakkınız olan yayın kaynağını **Xtream**, **M3U Bağlantısı** veya **Dosyadan Ekle** seçeneğiyle tanımlayın.
 4. Canlı TV, Filmler veya Diziler’e girin. Görünen içerik eklediğiniz kaynağa bağlıdır.
 
-**Gereksinim:** Android 8.0 ve üzeri.
+**Gereksinim:** Android 8.0 ve üzeri, ARM.
 
 ## Destek
 
 Bir sorun bildirirken cihaz modelini, Android sürümünü, Salon sürümünü ve sorunu gördüğünüz menüyü ekleyin. Yayın bağlantılarını, kullanıcı adlarını veya parolaları herkese açık bir sorun kaydında paylaşmayın.
 
 Salon bir medya oynatıcısıdır. Kanallar, yayın paketleri veya IPTV aboneliği sunmaz.
+
+## English
+
+Watch your own channels side by side on Android TV and Android phones. Bring an authorized M3U playlist or Xtream account. No subscriptions or channels included. Use the in-app updater for existing installations.
