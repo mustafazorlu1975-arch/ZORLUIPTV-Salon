@@ -17,10 +17,12 @@ final class SalonTicker extends View {
     SalonTicker(Context context,int color,int dpPerSecond){
         super(context);
         float density=getResources().getDisplayMetrics().density;
-        speed=density*dpPerSecond;
+        var prefs=context.getSharedPreferences("salon",0);
+        boolean score=dpPerSecond==30;
+        speed=density*(score?15+15*SalonOptions.option(prefs,"scoreSpeed",1,3):dpPerSecond);
         gap=density*28;
         ink.setColor(color);
-        ink.setTextSize(11*getResources().getDisplayMetrics().scaledDensity);
+        ink.setTextSize((score?9+2*SalonOptions.option(prefs,"scoreFont",1,3):11)*getResources().getDisplayMetrics().scaledDensity);
         ink.setTypeface(Typeface.DEFAULT_BOLD);
         setValue(value);
     }

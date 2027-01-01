@@ -14,20 +14,21 @@ import org.json.JSONObject;
 final class SalonBackup {
     private static final int MAX_BYTES=4*1024*1024;
     private static final String FORMAT="com.zorlu.salon.settings";
-    private static final Set<String> INTEGERS=Set.of("themeIndex","defaultScale","liveEngine","vodEngine",
+    private static final Set<String> INTEGERS=Set.of("scoreSize","scoreFade","scoreSpeed","scoreFont","ringColor","ringWidth","introMute","lowPower","autoNext","showScores","showMarket","autoDownloadAppUpdates","autoPlayerCheck","favOrder","themeIndex","defaultScale","liveEngine","vodEngine",
         "phonePlaybackOrientation","textSize","windowScale","decoderMode","seekStep","bufferSize","infoDuration",
         "clockLive","clockFilm","clockSeries","clockPosition","liveQuality","vodQuality","showChannelNumbers");
-    private static final Set<String> BOOLEANS=Set.of("blueTheme","defaultHardwareDecode","hideAdult",
+    private static final Set<String> BOOLEANS=Set.of("homeTools","homeStats","homeResume","goalAlerts","blueTheme","defaultHardwareDecode","hideAdult",
         "hideInitialSubtitles","largeText");
-    private static final Set<String> STRINGS=Set.of("address","user","password","guide","deviceMode",
+    private static final Set<String> STRINGS=Set.of("teams","address","user","password","guide","deviceMode",
         "profiles","pinHash","pinSalt","language","listName","playlistOptions");
     private SalonBackup(){}
 
     private static String type(String key){
+        if(key.equals("scoreX")||key.equals("scoreY"))return "ratio";
         if(INTEGERS.contains(key))return "int";
         if(BOOLEANS.contains(key))return "bool";
         if(STRINGS.contains(key)||key.startsWith("epg.")||key.startsWith("programmeReminders.")||key.startsWith("playlistDraft."))return "text";
-        if(key.startsWith("favourites."))return "set";
+        if(key.equals("watchMarket")||key.startsWith("favourites."))return "set";
         if(key.startsWith("recentLive."))return "text";
         if(key.startsWith("history."))return key.indexOf('.',8)>=0?"long":"text";
         return "";
@@ -62,6 +63,7 @@ final class SalonBackup {
             String key=keys.next();
             Object raw=entries.get(key);
             switch(type(key)){
+                case "ratio" -> {if(!(raw instanceof Number n)||!(n.doubleValue()>=0&&n.doubleValue()<=1))throw invalid();restore.putFloat(key,n.floatValue());}
                 case "int" -> {if(!(raw instanceof Integer))throw invalid();restore.putInt(key,entries.getInt(key));}
                 case "long" -> {if(!(raw instanceof Integer||raw instanceof Long))throw invalid();restore.putLong(key,entries.getLong(key));}
                 case "bool" -> {if(!(raw instanceof Boolean))throw invalid();restore.putBoolean(key,entries.getBoolean(key));}
@@ -82,3 +84,4 @@ final class SalonBackup {
     }
     private static java.io.IOException invalid(){return new java.io.IOException("Invalid preference type");}
 }
+

@@ -19,7 +19,7 @@
       <data android:mimeType="video/*"/>
     </intent>
   </queries>
-  <application android:label="ZORLUIPTV Salon Yeni" android:allowBackup="false" android:usesCleartextTraffic="true"
+  <application android:label="ZORLU IPTV SALON" android:allowBackup="false" android:usesCleartextTraffic="true"
       android:icon="@drawable/launcher_blue" android:banner="@drawable/banner" android:theme="@android:style/Theme.Material.NoActionBar">
     <provider android:name=".SalonRecordingProvider" android:authorities="${applicationId}.recordings" android:exported="false" android:grantUriPermissions="true"/>
     <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.updates"

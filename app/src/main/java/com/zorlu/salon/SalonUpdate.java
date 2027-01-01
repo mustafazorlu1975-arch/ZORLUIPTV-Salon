@@ -38,8 +38,8 @@ final class SalonUpdate {
     private static final String TITLE="Uygulama Güncellemesi";
     private static final String REPO="mustafazorlu1975-arch/ZORLUIPTV-Salon";
     private static final String LATEST="https://api.github.com/repos/"+REPO+"/releases/latest";
-    // The existing TCL and phone test installations use this certificate.
-    private static final String LEGACY_CERT="10f6033eeb5f29653b32379939814e50f7bc7c6690fa4f697774722b5406ed5f";
+    // The existing TCL installation uses the legacy TV signing certificate.
+    private static final String LEGACY_CERT="7f7fb531668ab3390b140cd26f87df3a71bc5f8b0436f9c0030e6a6881fcf507";
     private static final long MAX_APK=512L*1024*1024;
     private static final Pattern VERSION=Pattern.compile("v?([0-9]{1,6})\\.([0-9]{1,6})\\.([0-9]{1,6})");
     private static final String APK_TYPE="application/vnd.android.package-archive";
@@ -56,7 +56,7 @@ final class SalonUpdate {
 
     SalonUpdate(SalonActivity activity){this.activity=activity;}
 
-    void checkAtStartup(Runnable ready){
+    void checkAtStartup(Runnable ready,boolean autoDownload){
         if(progress!=null||closed)return;
         ProgressDialog dialog=progress("Yeni sürüm kontrol ediliyor…",false,true);
         job=worker.submit(()->{
@@ -66,6 +66,11 @@ final class SalonUpdate {
             Release available=release;
             finish(dialog,()->{
                 if(available==null){ready.run();return;}
+                if(autoDownload){
+                    ready.run();
+                    download(available);
+                    return;
+                }
                 new AlertDialog.Builder(activity).setTitle(tr("Yeni Güncelleme Var"))
                     .setMessage(tr("Yeni sürüm")+" "+available.version())
                     .setNegativeButton(tr("Sonra Güncelle"),(sheet,button)->ready.run())
@@ -77,6 +82,58 @@ final class SalonUpdate {
         });
     }
 
+    private static String playerVersion(String host,String path)throws IOException{
+        var c=open("https://"+host+path+"/maven-metadata.xml",Collections.singleton(host),"*/*");
+        try(var in=c.getInputStream()){
+            var bytes=new ByteArrayOutputStream();
+            byte[] buf=new byte[4096];
+            for(int n;(n=in.read(buf))!=-1;){
+                if(bytes.size()+n>524288)throw new IOException("Metadata too large");
+                bytes.write(buf,0,n);
+            }
+            return PlayerVersions.latest(bytes.toString("UTF-8"));
+        }finally{c.disconnect();}
+    }
+    void autoPlayers(){
+        var prefs=activity.getSharedPreferences("salon",0);
+        if(closed||prefs.getInt("autoPlayerCheck",0)!=1)return;
+        long now=System.currentTimeMillis(),last=prefs.getLong("playerCheckedAt",0);
+        if(now>=last&&now-last<86400000L)return;
+        prefs.edit().putLong("playerCheckedAt",now).apply();
+        worker.submit(()->inspectPlayers(null));
+    }
+    void checkPlayers(){
+        if(closed||progress!=null)return;
+        var dialog=progress("Oynatıcı sürümleri denetleniyor…",false);
+        job=worker.submit(()->inspectPlayers(dialog));
+    }
+    private void inspectPlayers(ProgressDialog dialog){
+        String[][] sources={
+            {"Media3",BuildConfig.MEDIA3_VERSION,"dl.google.com","/dl/android/maven2/androidx/media3/media3-exoplayer"},
+            {"LibVLC",BuildConfig.VLC_VERSION,"repo.maven.apache.org","/maven2/org/videolan/android/libvlc-all"}};
+        StringBuilder report=new StringBuilder(),updates=new StringBuilder();
+        for(String[] s:sources){
+            if(Thread.currentThread().isInterrupted())return;
+            report.append(s[0]).append(" ").append(s[1]);
+            try{
+                String v=playerVersion(s[2],s[3]);
+                if(PlayerVersions.rank(v)>PlayerVersions.rank(s[1])){
+                    report.append(" → ").append(v);
+                    updates.append(s[0]).append(" ").append(v).append(" ");
+                }else report.append(" · Güncel");
+            }catch(Exception e){report.append(" · Denetlenemedi");}
+            report.append("\n");
+        }
+        if(dialog==null){
+            if(updates.length()>0)activity.runOnUiThread(()->{
+                if(!closed&&!activity.isFinishing()&&!activity.isDestroyed()&&activity.getSharedPreferences("salon",0).getInt("autoPlayerCheck",0)==1)
+                    android.widget.Toast.makeText(activity,"Yeni oynatıcı sürümü: "+updates,android.widget.Toast.LENGTH_LONG).show();
+            });
+        }else finish(dialog,()->new AlertDialog.Builder(activity).setTitle("Oynatıcı sürümleri")
+            .setMessage(report+"\nYeni bileşenler uyumluluk testinden sonra uygulama güncellemesine eklenir.")
+            .setPositiveButton(tr("Güncellemeyi Kontrol Et"),(d,w)->check())
+            .setNegativeButton(tr("Kapat"),null).show());
+    }
     void check(){
         if(progress!=null)return;
         ProgressDialog dialog=progress("Yeni sürüm kontrol ediliyor…",false);
@@ -202,6 +259,7 @@ final class SalonUpdate {
             if(Thread.currentThread().isInterrupted())throw new IOException("Download cancelled");
             File ready=new File(directory,"ZORLUIPTV-Guncelleme.apk");
             if(!temporary.renameTo(ready))throw new IOException("Cannot stage verified APK");
+            activity.snapshotForUpdate();
             return ready;
         }finally{
             if(temporary.isFile())temporary.delete();
@@ -323,3 +381,4 @@ final class SalonUpdate {
     }
     void close(){closed=true;cancel();worker.shutdownNow();}
 }
+

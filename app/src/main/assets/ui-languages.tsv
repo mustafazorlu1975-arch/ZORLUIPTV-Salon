@@ -24,6 +24,8 @@ Kapat	Close	Schließen	Cerrar	Fermer	إغلاق	Закрыть
 Otomatik	Automatic	Automatisch	Automático	Automatique	تلقائي	Автоматически
 Açık	On	Ein	Activado	Activé	تشغيل	Включено
 Kapalı	Off	Aus	Desactivado	Désactivé	إيقاف	Выключено
+Güncellemeyi Otomatik İndir	Download Updates Automatically	Updates automatisch herunterladen	Descargar actualizaciones automáticamente	Télécharger les mises à jour automatiquement	تنزيل التحديثات تلقائيًا	Автоматически скачивать обновления
+Açılışta uyumlu güncelleme indirilir. Kurulum için Android onayın gerekir.	A compatible update is downloaded on startup. Android asks you to approve installation.	Ein kompatibles Update wird beim Start heruntergeladen. Die Installation muss in Android bestätigt werden.	Las actualizaciones compatibles se descargan al iniciar. Android te pide que confirmes la instalación.	Une mise à jour compatible est téléchargée au démarrage. Android demande de confirmer son installation.	يُنزَّل التحديث المتوافق عند بدء التشغيل. يطلب منك Android الموافقة على التثبيت.	Совместимое обновление скачивается при запуске. Установку нужно подтвердить в Android.
 Arabellek Boyutu	Buffer size	Puffergröße	Tamaño del búfer	Taille du tampon	حجم المخزن المؤقت	Размер буфера
 En küçük	Smallest	Sehr klein	Mínimo	Très petit	الأصغر	Минимальный
 Küçük	Small	Klein	Pequeño	Petit	صغير	Маленький
@@ -112,6 +114,9 @@ Filmi Oynat	Play movie	Film abspielen	Reproducir película	Lire le film	تشغي
 Sezonlar ve Bölümler	Seasons and episodes	Staffeln und Folgen	Temporadas y episodios	Saisons et épisodes	المواسم والحلقات	Сезоны и серии
 Baştan Oynat	Play from beginning	Von vorn abspielen	Reproducir desde el inicio	Lire depuis le début	تشغيل من البداية	Смотреть с начала
 Yeniden Dene	Retry	Erneut versuchen	Reintentar	Réessayer	إعادة المحاولة	Повторить
+Yayın bulunmadı	Stream not found	Stream nicht gefunden	Emisión no encontrada	Flux introuvable	لم يتم العثور على البث	Трансляция не найдена
+Yayın açılıyor…	Opening stream…	Stream wird geöffnet…	Abriendo emisión…	Ouverture du flux…	جارٍ فتح البث…	Открытие трансляции…
+Önizleme açılıyor…	Opening preview…	Vorschau wird geöffnet…	Abriendo vista previa…	Ouverture de l’aperçu…	جارٍ فتح المعاينة…	Открытие предпросмотра…
 Yayını Yeniden Aç	Reconnect stream	Stream neu verbinden	Reconectar emisión	Reconnecter le flux	إعادة الاتصال بالبث	Переподключить поток
 CANLI	LIVE	LIVE	EN DIRECTO	EN DIRECT	مباشر	ЭФИР
 Telefon	Phone	Telefon	Teléfono	Téléphone	هاتف	Телефон

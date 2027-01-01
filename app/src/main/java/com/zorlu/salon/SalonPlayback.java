@@ -33,12 +33,111 @@ final class SalonPlayback {
     private final TextView status;
     private final List<Attempt> attempts=new ArrayList<>();
     private final boolean live;
+    private final String audioKey;
+    private SalonLight light;
+    private final long began=android.os.SystemClock.elapsedRealtime();
+    private long startup=-1;
+    private int stalls;
+    private boolean commercial,cinema;
+    private List<Library.Program> guideData;
+    private final Runnable adCheck=new Runnable(){
+        public void run(){
+            if(closed||!live)return;
+            boolean ad=false;
+            if(preferences.getBoolean("adQuiet",false)){
+                long now=System.currentTimeMillis();
+                for(var p:guideData)if(p.start()<=now&&p.end()>now&&SalonRules.commercial(p.title())){ad=true;break;}
+            }
+            if(commercial!=ad){commercial=ad;applyAudioProfile();}
+            timer.postDelayed(this,4000);
+        }
+    };
+    void refreshLight(){
+        if(isTvLivePlayback()){light.mode(false,false);return;}
+        light.mode(preferences.getBoolean("glow",false)&&!cinema,cinema);
+    }
+    void cinema(){
+        cinema=!cinema;refreshLight();
+        if(cinema)setControlsVisible(false);else showControls();
+    }
+    void snapshot(){if(connected)light.copy(true);else message("Kare","Yayın hazır değil");}
+    String health(){
+        String size="Ölçülmedi";
+        if(exo!=null&&exo.getVideoSize().height>0)size=exo.getVideoSize().width+" × "+exo.getVideoSize().height;
+        else if(vlc!=null&&vlc.getCurrentVideoTrack()!=null){
+            var track=vlc.getCurrentVideoTrack();size=track.width+" × "+track.height;
+        }
+        return title+"\n"+(connected?"Bağlı":"Bağlı değil")+" · "+(exo!=null?"ExoPlayer":vlc!=null?"VLC":"—")
+            +"\nGörüntü  "+size+"\nİlk bağlantı  "+(startup<0?"—":startup+" ms")
+            +"\nDeneme  "+(index+1)+(exo!=null?"\nTamponlama  "+stalls:"")+(commercial?"\nReklam sesi kısıldı":"");
+    }
+    private void saveLanguage(androidx.media3.common.TrackSelectionOverride t,boolean audio){
+        if(!live||t.trackIndices.isEmpty())return;
+        String lang=t.mediaTrackGroup.getFormat(t.trackIndices.get(0)).language;
+        var edit=preferences.edit();
+        if(!audio)edit.putBoolean("off:"+audioKey,false);
+        edit.putString((audio?"audio:":"sub:")+audioKey,lang).apply();
+    }
+    private void restoreTracks(){
+        if(!live)return;
+        if(exo!=null){
+            var params=exo.getTrackSelectionParameters().buildUpon();
+            String a=preferences.getString("audio:"+audioKey,null),s=preferences.getString("sub:"+audioKey,null);
+            if(a!=null)params.setPreferredAudioLanguage(a);
+            if(s!=null)params.setPreferredTextLanguage(s);
+            if(preferences.contains("off:"+audioKey))params.setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT,preferences.getBoolean("off:"+audioKey,false));
+            exo.setTrackSelectionParameters(params.build());
+        }
+        if(vlc!=null){
+            if(preferences.contains("va:"+audioKey))vlc.setAudioTrack(preferences.getInt("va:"+audioKey,-1));
+            if(preferences.contains("vs:"+audioKey))vlc.setSpuTrack(preferences.getInt("vs:"+audioKey,-1));
+        }
+    }
+    private void applyAudioProfile(){
+        int level=live?Math.max(0,Math.min(100,preferences.getInt(audioKey,100))):100;
+        if(commercial)level/=5;
+        if(exo!=null)exo.setVolume(level/100f);
+        if(vlc!=null){
+            vlc.setVolume(level);
+            vlc.setAudioDelay(preferences.getInt("delay:"+audioKey,0)*1000L);
+        }
+    }
+    private void audioProfile(boolean delay){
+        if(delay&&vlc==null){message("Ses senkronu","Bu ayar VLC oynatıcıda kullanılabilir.");return;}
+        int[] values=delay?new int[]{-500,-300,-200,-100,-50,0,50,100,200,300,500}:new int[]{0,10,20,30,40,50,60,70,80,90,100};
+        String key=delay?"delay:"+audioKey:audioKey;
+        String[] labels=new String[values.length];int current=-1;
+        for(int i=0;i<values.length;i++){
+            labels[i]=delay?values[i]+" ms":"%"+values[i];
+            if(values[i]==preferences.getInt(key,delay?0:100))current=i;
+        }
+        new android.app.AlertDialog.Builder(activity).setTitle(delay?"Ses gecikmesi • VLC":"Kanal ses düzeyi")
+            .setSingleChoiceItems(labels,current,(d,i)->{
+                preferences.edit().putInt(key,values[i]).apply();applyAudioProfile();d.dismiss();
+            }).show();
+    }
     private final boolean phoneMode;
     private final Library.Source source;
     private final android.content.SharedPreferences preferences;
     private final String title;
     private int index=-1;
     private long resumeAt;
+    Runnable episodeEnd=()->{};
+    private long sampleBytes=-1,sampleTime;
+    private void updateRate(){
+        long now=android.os.SystemClock.elapsedRealtime();
+        long bytes=android.net.TrafficStats.getUidRxBytes(android.os.Process.myUid());
+        int h=exo==null?0:exo.getVideoSize().height;
+        String rate=sampleBytes>=0&&bytes>=sampleBytes&&now>sampleTime?
+            String.format(java.util.Locale.getDefault(),"Uygulama  %.1f Mbps",0.008*(bytes-sampleBytes)/(now-sampleTime)):"";
+        String buffer="";
+        if(live&&exo!=null){
+            if(exo.getPlaybackState()==Player.STATE_BUFFERING)buffer=" • Tamponlanıyor";
+            else if(exo.getPlaybackState()==Player.STATE_READY)buffer=" • Tampon "+exo.getTotalBufferedDuration()/1000+" sn";
+        }
+        engine.setText((h>0?h+"p   ":"")+rate+buffer);
+        sampleTime=now;sampleBytes=bytes;
+    }
     private ExoPlayer exo;
     private PlayerView exoView;
     private LibVLC lib;
@@ -49,9 +148,18 @@ final class SalonPlayback {
     private int serial;
     private final TextView engine;
     private final LinearLayout header, dock, channelBanner;
-    private final Runnable hideControls=()->setControlsVisible(false);
+    private final Runnable hideControls=this::autoHideControls;
+    private void autoHideControls(){
+        if(phoneMode&&live&&channelPanel!=null&&channelPanel.isShown()&&frame.getHeight()>frame.getWidth()
+                &&!activity.isInPictureInPictureMode()&&!controlsLocked&&controlsVisible()){
+            if(!playbackFailed&&!paused)pauseButton.setVisibility(View.INVISIBLE);
+            return;
+        }
+        setControlsVisible(false);
+    }
     private final Runnable hidePopup=()->{if(this.trackMenu!=null)this.trackMenu.dismiss();};
-    private int exoFallback=-1;
+    private final PlaybackAttempts retries=new PlaybackAttempts();
+    private Runnable pendingRetry;
     private int automaticVlcTrack=-1;
     private int decoderMode;
     private final int bufferLevel, seekSeconds, panelMillis, windowScale;
@@ -65,7 +173,7 @@ final class SalonPlayback {
     private final View timeline;
     private final TextView controlHint;
     private View hintOwner;
-    private boolean playbackFailed;
+    private boolean playbackFailed, sourceMissing;
     private final TextView qualityButton;
     private final TextView pauseButton;
     private android.widget.ListView channelPanel;
@@ -75,7 +183,21 @@ final class SalonPlayback {
     private boolean controlsLocked;
     private int channelPanelOpeningKey=KeyEvent.KEYCODE_UNKNOWN;
     private final float initialBrightness;
-    private int reconnects;
+    private long lastPosition=-1, lastAdvance;
+    private void checkLiveProgress(){
+        if(!isTvLivePlayback()||!connected||paused||waitingForForegroundPlayback||deadline!=null){
+            lastPosition=-1;
+            return;
+        }
+        long now=android.os.SystemClock.elapsedRealtime(), current=position();
+        if(lastPosition!=current){
+            lastPosition=current;
+            lastAdvance=now;
+        }else if(now-lastAdvance>=15000){
+            android.util.Log.w("SalonPlayback","Live position stalled for 15s");
+            failed(serial);
+        }
+    }
     private boolean connected;
     private boolean waitingForForegroundPlayback;
 
@@ -93,6 +215,7 @@ final class SalonPlayback {
         title=item.title();
         resumeAt=resume;
         String original=item.url();
+        audioKey=((SalonActivity)activity).viewerPrefix()+"level:"+java.util.UUID.nameUUIDFromBytes(original.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         String alternative=null;
         if(live&&source!=null&&!source.user().isEmpty()&&original.startsWith(source.address()+"/live/")){
             if(original.endsWith(".m3u8"))alternative=original.substring(0,original.length()-5)+".ts";
@@ -102,10 +225,14 @@ final class SalonPlayback {
         boolean preferVlc=preferences.getInt(engineKey(),live?0:1)==0;
         preferredQuality=preferences.getInt(qualityKey(),0);
         scaleMode=SalonOptions.option(preferences,"defaultScale",0,SalonOptions.SCALES.length);
+        if(live)scaleMode=SalonOptions.option(preferences,"aspect:"+audioKey,scaleMode,SalonOptions.SCALES.length);
         windowScale=SalonOptions.option(preferences,"windowScale",0,SalonOptions.SCALES.length);
         decoderMode=SalonOptions.decoder(preferences);
-        if(decoderMode!=1)preferVlc=false;
-        bufferLevel=SalonOptions.buffer(preferences);
+        if(live)preferVlc=LiveEnginePolicy.vlcFirst(vlcAvailable(),decoderMode,
+                preferences.getInt(engineKey(),-1),preferences.getInt("videoEngine:"+audioKey,-1),title);
+        else if(decoderMode!=1)preferVlc=false;
+        int selectedBuffer=SalonOptions.buffer(preferences);
+        bufferLevel=live&&activity instanceof SalonActivity host&&host.lightMode()?Math.min(1,selectedBuffer):selectedBuffer;
         seekSeconds=SalonOptions.SEEK_SECONDS[SalonOptions.option(preferences,"seekStep",0,SalonOptions.SEEK_SECONDS.length)];
         panelMillis=SalonOptions.INFO_SECONDS[SalonOptions.option(preferences,"infoDuration",2,SalonOptions.INFO_SECONDS.length)]*1000;
         clockMode=SalonOptions.option(preferences,mode==2?"clockSeries":mode==1?"clockFilm":"clockLive",2,SalonOptions.CLOCK_MODES.length);
@@ -117,6 +244,18 @@ final class SalonPlayback {
         if(alternative!=null){
             attempts.add(new Attempt(alternative,vlcAvailable()&&preferVlc));
             if(vlcAvailable())attempts.add(new Attempt(alternative,!preferVlc));
+        }
+        if(live&&!item.adult()&&!SalonRules.base(title).isBlank()){
+            int variants=0;
+            for(var ch:channels){
+                if(ch.adult()||ch.url().isBlank()||!ch.group().equals(item.group())||!SalonRules.base(ch.title()).equals(SalonRules.base(title)))continue;
+                boolean duplicate=false;
+                for(var x:attempts)if(x.uri().equals(ch.url()))duplicate=true;
+                if(duplicate)continue;
+                attempts.add(new Attempt(ch.url(),false));
+                if(vlcAvailable())attempts.add(new Attempt(ch.url(),true));
+                if(++variants==2)break;
+            }
         }
         frame=new FrameLayout(activity);
         frame.setBackgroundColor(Color.BLACK);
@@ -131,6 +270,9 @@ final class SalonPlayback {
         controlHint.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         controlHint.setVisibility(View.GONE);
         video=new FrameLayout(activity);
+        light=new SalonLight(activity,video);refreshLight();
+        guideData=schedule;
+        if(live)timer.post(adCheck);
         FrameLayout.LayoutParams videoArea=new FrameLayout.LayoutParams(-1,-1);
         frame.addView(video,videoArea);
         status=label("",19);
@@ -147,7 +289,7 @@ final class SalonPlayback {
         LinearLayout top=new LinearLayout(activity);
         top.setGravity(Gravity.CENTER_VERTICAL);
         if(narrow)top.setOrientation(LinearLayout.VERTICAL);
-        top.addView(brand,new LinearLayout.LayoutParams(-2,dp(36)));
+        top.addView(brand,new LinearLayout.LayoutParams(phoneMode?dp(134):-2,dp(36)));
         top.addView(iconNavigation(navigation.apply(narrow)),narrow?new LinearLayout.LayoutParams(-1,-2):new LinearLayout.LayoutParams(0,-2,1));
         if(clockMode!=0&&clockPosition==0)top.setPadding(0,0,dp(72),0);
         header.addView(top,new LinearLayout.LayoutParams(-1,-2));
@@ -208,7 +350,7 @@ final class SalonPlayback {
         TextView following=label(live?"Sırada · Yayın bilgisi yok":"",10);
         following.setSingleLine(true);following.setEllipsize(android.text.TextUtils.TruncateAt.END);
         labels.addView(following);
-        engine=label("",10);
+        engine=label("",10);labels.addView(engine);
         android.widget.ProgressBar progress=live
             ?new android.widget.ProgressBar(activity,null,android.R.attr.progressBarStyleHorizontal)
             :new android.widget.SeekBar(activity);
@@ -346,6 +488,7 @@ final class SalonPlayback {
             @Override public void run(){
                 if(closed)return;
                 if(live){
+                    checkLiveProgress();
                     long time=System.currentTimeMillis();
                     Library.Program current=null, upcoming=null;
                     for(Library.Program event:schedule){
@@ -364,7 +507,7 @@ final class SalonPlayback {
                     following.setText(android.text.format.DateUtils.formatElapsedTime(elapsed/1000)
                         +(length>0?" / "+android.text.format.DateUtils.formatElapsedTime(length/1000):""));
                 }
-                timer.postDelayed(this,1000);
+                updateRate();timer.postDelayed(this,1000);
             }
         });
     }
@@ -490,6 +633,11 @@ final class SalonPlayback {
         int videoHeight=portrait?width*9/16:height;
         int videoTop=portrait?headerHeight:0;
         layoutOverlay(video,-1,portrait?videoHeight:-1,Gravity.TOP,videoTop);
+        if(phoneMode){
+            status.setTextSize(portrait?15:14);
+            status.setPadding(dp(6),dp(5),dp(6),dp(5));
+            layoutOverlay(status,-1,-2,Gravity.TOP,videoTop+(portrait?dp(6):headerHeight));
+        }
         layoutOverlay(dock,-1,-2,
             portrait?Gravity.TOP:Gravity.BOTTOM,portrait?videoTop+videoHeight:0);
         int centerTop=portrait?videoTop+(videoHeight-dp(58))/2:
@@ -502,9 +650,20 @@ final class SalonPlayback {
             if(isTvLivePlayback()&&dockHeight>0&&timeline.isLaidOut())panelBottom=dock.getTop()+timeline.getTop();
             int available=Math.max(0,panelBottom-panelTop);
             int panelHeight=isTvLivePlayback()?available:Math.min(dp(216),available);
-            layoutOverlay(channelPanel,dp(portrait?132:174),panelHeight,Gravity.TOP|Gravity.START,panelTop);
+            if(portrait&&phoneMode){
+                int top=videoTop+videoHeight+dockHeight+dp(4);
+                layoutOverlay(channelPanel,-1,Math.max(0,height-top),Gravity.TOP,top);
+                if(controlsVisible()&&height-top>=dp(48)&&trackMenu==null&&channelPanel.getVisibility()!=View.VISIBLE){
+                    channelPanel.setVisibility(View.VISIBLE);
+                    channelPanel.setSelectionFromTop(channelPanelPosition,0);
+                }
+            }else layoutOverlay(channelPanel,dp(portrait?132:174),panelHeight,Gravity.TOP|Gravity.START,panelTop);
         }
         if(phoneMode&&live&&!portrait){
+            if(controlsVisible()&&pauseButton.getVisibility()==View.INVISIBLE){
+                pauseButton.setVisibility(View.VISIBLE);
+                refreshOverlayTimeout();
+            }
             var bannerSlot=(FrameLayout.LayoutParams)channelBanner.getLayoutParams();
             int margin=dockHeight+dp(6);
             if(bannerSlot.bottomMargin!=margin){
@@ -526,9 +685,8 @@ final class SalonPlayback {
     }
 
     private void chooseAudioAndSubtitles(View anchor){
-        showPlayerMenu(anchor,124,new String[]{"Altyazı","Ses dili"},
-            new String[]{"player_subtitles","player_language"},-1,
-            choice->{if(choice==0)chooseSubtitles();else chooseAudio();});
+        showPlayerMenu(anchor,230,live?new String[]{"Altyazı","Ses dili","Ses senkronu (VLC)","Türkçeye çevir","Kanal ses düzeyi"}:new String[]{"Altyazı","Ses dili","Ses senkronu (VLC)","Türkçeye çevir"},null,-1,
+            choice->{if(choice==0)chooseSubtitles();else if(choice==1)chooseAudio();else if(choice==3)chooseTranslation();else audioProfile(choice==2);});
     }
 
     private void openEngineMenu(View anchor,Library.Item item){
@@ -606,7 +764,7 @@ final class SalonPlayback {
     }
     private void setScaleMode(int mode){
         scaleMode=mode;
-        preferences.edit().putInt("defaultScale",mode).apply();
+        preferences.edit().putInt(live?"aspect:"+audioKey:"defaultScale",mode).apply();
         applyScale();
     }
 
@@ -709,7 +867,7 @@ final class SalonPlayback {
         panel.setDividerHeight(0);
         panel.setPadding(dp(6),dp(6),dp(6),dp(6));
         panel.setSelector(phoneMode?new android.graphics.drawable.ColorDrawable(0x88816a25)
-            :TvFocus.outline(activity,Color.TRANSPARENT,6));
+            :new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         panel.setDrawSelectorOnTop(true);
         panel.setAdapter(new android.widget.BaseAdapter(){
             @Override public int getCount(){return channels.size();}
@@ -852,7 +1010,10 @@ final class SalonPlayback {
     }
     private void togglePhoneOverlay(){
         if(closed||controlsLocked||activity.isInPictureInPictureMode())return;
-        if(controlsVisible()){
+        if(controlsVisible()&&pauseButton.getVisibility()==View.INVISIBLE){
+            pauseButton.setVisibility(View.VISIBLE);
+            refreshOverlayTimeout();
+        }else if(controlsVisible()){
             timer.removeCallbacks(hideControls);
             setControlsVisible(false);
         }else if(channelPanel!=null)showChannelPanel(false);
@@ -1051,14 +1212,14 @@ final class SalonPlayback {
             Attempt attempt=attempts.get(i);
             if(!attempt.uri().equals(uri)||attempt.vlc()!=(choice==0))continue;
             if(!live)resumeAt=position();
-            exoFallback=index;
             restartAt(i);
             return;
         }
     }
     private void restartAt(int attempt){
         waitingForForegroundPlayback=false;
-        index=attempt-1;reconnects=0;connected=false;paused=false;pauseIcon();next();
+        retries.reset();
+        sourceMissing=false;index=attempt-1;connected=false;paused=false;pauseIcon();next();
         if(isTvLivePlayback())showControls();
     }
     private void playerSettings(View anchor,List<Library.Program> schedule,Runnable channels,
@@ -1066,6 +1227,7 @@ final class SalonPlayback {
         var names=new ArrayList<String>();
         var icons=new ArrayList<String>();
         var actions=new ArrayList<Runnable>();
+        names.add("Salon 5");icons.add("film_grid");actions.add(()->((SalonActivity)activity).salonHub());
         if(live){
             names.add("Kanal Listesi");icons.add("film_grid");
             actions.add(()->{if(channelPanel!=null)showChannelPanel(!anchor.isInTouchMode());else channels.run();});
@@ -1144,7 +1306,7 @@ final class SalonPlayback {
                 String[] names=new String[tracks.length];int current=-1;
                 for(int i=0;i<tracks.length;i++){names[i]=tracks[i].name;if(tracks[i].id==active.getAudioTrack())current=i;}
                 new android.app.AlertDialog.Builder(activity).setTitle("Ses izi")
-                    .setSingleChoiceItems(names,current,(d,i)->{if(vlc==active)active.setAudioTrack(tracks[i].id);d.dismiss();})
+                    .setSingleChoiceItems(names,current,(d,i)->{if(vlc==active&&active.setAudioTrack(tracks[i].id)&&live)preferences.edit().putInt("va:"+audioKey,tracks[i].id).apply();d.dismiss();})
                     .setNegativeButton("Kapat",null).show();return;
             }
         }
@@ -1163,13 +1325,15 @@ final class SalonPlayback {
             if(!tracks.isEmpty()){
                 new android.app.AlertDialog.Builder(activity).setTitle("Ses izi").setItems(names.toArray(new String[0]),(d,i)->{
                     if(exo==active)active.setTrackSelectionParameters(active.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_AUDIO).addOverride(tracks.get(i)).build());
+                        .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_AUDIO).addOverride(tracks.get(i)).build());if(exo==active)saveLanguage(tracks.get(i),true);
                 }).setNegativeButton("Kapat",null).show();return;
             }
         }
         message("Ses izi","Seçilebilir ses izi bulunamadı.");
     }
     View view(){return frame;}
+    boolean videoFocus(View v){return v==frame||v==video||v==exoView||v==vlcView;}
+    int scoreTop(){return !phoneMode&&header.isShown()?header.getHeight()+dp(4):0;}
     void start(){
         next();
         if(isTvLivePlayback())showControls();
@@ -1272,6 +1436,25 @@ final class SalonPlayback {
         });
     }
 
+    private TurkishCues translation;
+    private void stopTranslation(){
+        if(android.os.Build.VERSION.SDK_INT>=31 && translation!=null)translation.stop();
+        translation=null;
+    }
+    private void chooseTranslation(){
+        if(android.os.Build.VERSION.SDK_INT<31 || exo==null || exoView==null){
+            message("Türkçeye çevir","Android 12 veya üzeri, cihaz çeviri hizmeti ve Media3 metin altyazısı gerekir.");return;
+        }
+        String[] codes={"","en","de","fr","es","it","ar","ru","nl","pt"};
+        new android.app.AlertDialog.Builder(activity).setTitle("Türkçeye çevir · Altyazının dili")
+            .setItems(new String[]{"Çeviriyi kapat","İngilizce","Almanca","Fransızca","İspanyolca","İtalyanca","Arapça","Rusça","Felemenkçe","Portekizce"},(dialog,i)->{
+                stopTranslation();
+                if(i==0 || exo==null || exoView==null)return;
+                android.widget.Toast.makeText(activity,"Cihazın çeviri desteği kontrol ediliyor…",android.widget.Toast.LENGTH_SHORT).show();
+                translation=new TurkishCues(activity,exo,exoView.getSubtitleView());
+                translation.start(codes[i]);
+            }).setNegativeButton("Vazgeç",null).show();
+    }
     private void chooseSubtitles(){
         List<String> names=new ArrayList<>();
         List<Runnable> choices=new ArrayList<>();
@@ -1280,7 +1463,7 @@ final class SalonPlayback {
             int type=androidx.media3.common.C.TRACK_TYPE_TEXT;
             names.add("Kapalı");
             choices.add(()->{if(exo==active)active.setTrackSelectionParameters(active.getTrackSelectionParameters().buildUpon()
-                .clearOverridesOfType(type).setTrackTypeDisabled(type,true).build());});
+                .clearOverridesOfType(type).setTrackTypeDisabled(type,true).build());if(exo==active&&live)preferences.edit().putBoolean("off:"+audioKey,true).apply();});
             for(var group:active.getCurrentTracks().getGroups()){
                 if(group.getType()!=type)continue;
                 for(int i=0;i<group.length;i++)if(group.isTrackSupported(i)){
@@ -1288,15 +1471,15 @@ final class SalonPlayback {
                     names.add(format.label!=null?format.label:format.language!=null?format.language:"Altyazı "+names.size());
                     var track=new androidx.media3.common.TrackSelectionOverride(group.getMediaTrackGroup(),i);
                     choices.add(()->{if(exo==active)active.setTrackSelectionParameters(active.getTrackSelectionParameters().buildUpon()
-                        .clearOverridesOfType(type).setTrackTypeDisabled(type,false).addOverride(track).build());});
+                        .clearOverridesOfType(type).setTrackTypeDisabled(type,false).addOverride(track).build());if(exo==active)saveLanguage(track,false);});
                 }
             }
         }else if(vlc!=null){
             MediaPlayer active=vlc;
-            names.add("Kapalı");choices.add(()->{if(vlc==active)active.setSpuTrack(-1);});
+            names.add("Kapalı");choices.add(()->{if(vlc==active&&active.setSpuTrack(-1)&&live)preferences.edit().putInt("vs:"+audioKey,-1).apply();});
             var tracks=active.getSpuTracks();
             if(tracks!=null)for(var track:tracks)if(track.id>=0){
-                names.add(track.name);choices.add(()->{if(vlc==active)active.setSpuTrack(track.id);});
+                names.add(track.name);choices.add(()->{if(vlc==active&&active.setSpuTrack(track.id)&&live)preferences.edit().putInt("vs:"+audioKey,track.id).apply();});
             }
         }
         if(names.size()<2){message("Altyazı","Bu yayında seçilebilir altyazı bulunamadı.");return;}
@@ -1310,21 +1493,34 @@ final class SalonPlayback {
         pauseButton.setContentDescription(name);
         if(hintOwner==pauseButton)showControlHint(pauseButton,false);
     }
+    private void failed(int token){
+        if(closed||token!=serial||waitingForForegroundPlayback)return;
+        ++serial; // invalidate duplicate decoder errors and callbacks from this attempt
+        cancelDeadline();
+        connected=false;
+        long now=android.os.SystemClock.elapsedRealtime();
+        pendingRetry=()->{
+            if(closed||paused||waitingForForegroundPlayback||serial!=token+1)return;
+            next();
+        };
+        if(!paused)timer.postDelayed(pendingRetry,retries.delayAfterFailure(now));
+    }
     private void next(){
         if(playbackFailed){playbackFailed=false;pauseIcon();}
         if(closed)return;
-        if(live&&connected&&reconnects<2){index--;reconnects++;}
+        lastPosition=-1;
         connected=false;
         if(!isTvLivePlayback())showControls();
         if(!live)resumeAt=Math.max(resumeAt,position());
         ++serial;
         clearEngine();
         automaticVlcTrack=-1;updateQualityLabel(0);
-        index++;
-        if(index>=attempts.size()&&exoFallback>=0){index=exoFallback;exoFallback=-1;}
-        while(index<attempts.size()&&attempts.get(index).vlc()&&(SalonOptions.strictHardware(decoderMode)||decoderMode==4))index++;
-        if(index>=attempts.size()){
-            status.setText(SalonLanguage.text(activity,"Yayın açılamadı. Oynatıcı veya kod çözücü ayarını kontrol et."));
+        long now=android.os.SystemClock.elapsedRealtime();
+        if(retries.stable(now))index--; // reconnect to the last working source first
+        if(!retries.begin(now)){
+            index=attempts.size();
+            status.setText(SalonLanguage.text(activity,"Yayın bulunmadı")+(sourceMissing?" (404)":""));
+            if(phoneMode){showControls();if(controlsVisible())pauseButton.setVisibility(View.VISIBLE);}
             status.setVisibility(View.VISIBLE);engine.setText("");
             playbackFailed=true;
             pauseButton.setText("↻");
@@ -1334,40 +1530,57 @@ final class SalonPlayback {
             android.util.Log.w("SalonPlayback","All playback attempts failed");
             return;
         }
+        do{index=(index+1)%attempts.size();}
+        while(attempts.get(index).vlc()&&(SalonOptions.strictHardware(decoderMode)||decoderMode==4));
         Attempt attempt=attempts.get(index);
         frame.setKeepScreenOn(!paused);
         int token=serial;
         String name=attempt.vlc()?"VLC":"ExoPlayer";
         engine.setText(name);
-        status.setText(name+" ile yayın açılıyor…");
+        status.setText(retries.label()+" · "+name+" · "+SalonLanguage.text(activity,"Yayın açılıyor…"));
         status.setVisibility(View.VISIBLE);
-        android.util.Log.i("SalonPlayback","Starting "+name+" attempt "+(index+1));
+        android.util.Log.i("SalonPlayback","Starting "+name+" attempt "+retries.label());
         try{
             if(attempt.vlc())startVlc(attempt.uri(),token);
             else startExo(attempt.uri(),token);
             watch(token);
         }catch(RuntimeException|LinkageError failure){
             android.util.Log.w("SalonPlayback",name+" startup failed: "+failure.getClass().getSimpleName());
-            timer.post(()->{if(token==serial&&!closed)next();});
+            failed(token);
         }
     }
     private void watch(int token){
         cancelDeadline();
-        deadline=()->{if(token==serial&&!closed&&!paused){android.util.Log.w("SalonPlayback","Playback timed out");next();}};
+        deadline=()->{if(token==serial&&!closed&&!paused){android.util.Log.w("SalonPlayback","Playback timed out");failed(token);}};
         timer.postDelayed(deadline,(live?8500:12000)+SalonOptions.vlcCache(bufferLevel,live));
     }
     private void cancelDeadline(){if(deadline!=null){timer.removeCallbacks(deadline);deadline=null;}}
+    private void videoConfirmed(int token,int choice){
+        if(!live||decoderMode!=1||!vlcAvailable()||preferences.contains(engineKey())
+                ||index<0||index>=attempts.size()||!attempts.get(index).uri().equals(attempts.get(0).uri()))return;
+        timer.postDelayed(()->{
+            if(closed||paused||serial!=token||!connected||activeEngine()!=choice||preferences.contains(engineKey()))return;
+            if(choice==1&&!exo.isPlaying())return;
+            if(choice==0&&!vlc.isPlaying())return;
+            preferences.edit().putInt("videoEngine:"+audioKey,choice).apply();
+        },8000);
+    }
     private void ready(int token,String name){
         if(closed||token!=serial)return;
         cancelDeadline();
         boolean first=!connected;connected=true;
+        retries.ready(android.os.SystemClock.elapsedRealtime());
+        if(startup<0){startup=android.os.SystemClock.elapsedRealtime()-began;
+            if(live&&activity instanceof SalonActivity host)host.liveReady(this,startup);
+        }
+        if(first&&vlc!=null)restoreTracks();
         if(first&&!isTvLivePlayback())showControls();
         if(status.getVisibility()!=View.GONE)android.util.Log.i("SalonPlayback",name+" playback started");
-        status.setVisibility(View.GONE);
+        sourceMissing=false;status.setVisibility(View.GONE);
     }
     private void startExo(String uri,int token){
         exo=new ExoPlayer.Builder(activity,SalonOptions.renderers(activity,decoderMode))
-            .setLoadControl(SalonOptions.loadControl(bufferLevel))
+            .setLoadControl(SalonOptions.loadControl(bufferLevel,live))
             .setMediaSourceFactory(PlaylistOptions.mediaFactory(activity,source))
             .setTrackSelector(SalonOptions.trackSelector(activity,decoderMode,hideInitialSubtitles)).build();
         exoView=new PlayerView(activity);
@@ -1386,26 +1599,30 @@ final class SalonPlayback {
             }
             @Override public void onRenderedFirstFrame(){
                 if(closed||token!=serial)return;
+                if(!firstFrame)videoConfirmed(token,1);
                 firstFrame=true;ready(token,"ExoPlayer");
             }
             @Override public void onPlaybackStateChanged(int state){
                 if(closed||token!=serial)return;
                 if(state==Player.STATE_READY){
-                    if(firstFrame||exo.getCurrentTracks().getGroups().stream().noneMatch(g->g.getType()==androidx.media3.common.C.TRACK_TYPE_VIDEO))ready(token,"ExoPlayer");
+                    if(firstFrame||(!(live&&LiveEnginePolicy.uhd(title))&&exo.getCurrentTracks().getGroups().stream().noneMatch(g->g.getType()==androidx.media3.common.C.TRACK_TYPE_VIDEO)))ready(token,"ExoPlayer");
                     else if(!paused&&deadline==null)watch(token);
                 }
-                else if(state==Player.STATE_BUFFERING&&!paused)watch(token);
-                else if(state==Player.STATE_ENDED&&live&&!paused)next();
+                else if(state==Player.STATE_BUFFERING&&!paused){if(connected)stalls++;watch(token);}
+                else if(state==Player.STATE_ENDED&&live&&!paused)failed(token);
+                else if(state==Player.STATE_ENDED&&!live&&!paused)episodeEnd.run();
             }
             @Override public void onPlayerError(PlaybackException error){
                 if(closed||token!=serial)return;
+                if(error.getCause() instanceof androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException response)
+                    sourceMissing=response.responseCode==404;
                 android.util.Log.w("SalonPlayback","ExoPlayer error: "+error.getErrorCodeName());
-                timer.post(()->{if(token==serial&&!closed)next();});
+                failed(token);
             }
         });
         exo.setMediaItem(MediaItem.fromUri(uri));
         if(!live&&resumeAt>0)exo.seekTo(resumeAt);
-        applyScale();exo.prepare();exo.play();
+        restoreTracks();applyScale();applyAudioProfile();exo.prepare();exo.play();
     }
     private void startVlc(String uri,int token){
         lib=new LibVLC(activity,new ArrayList<>());
@@ -1413,19 +1630,26 @@ final class SalonPlayback {
         vlcView=new VLCVideoLayout(activity);
         video.addView(vlcView,0,new FrameLayout.LayoutParams(-1,-1));
         vlc.attachViews(vlcView,null,false,false);
+        boolean[] videoOutput={false};
         vlc.setEventListener(event->{
             int type=event.type;
             boolean showingVideo=type==MediaPlayer.Event.Vout&&event.getVoutCount()>0;
             float buffering=type==MediaPlayer.Event.Buffering?event.getBuffering():100f;
             timer.post(()->{
                 if(closed||token!=serial)return;
+                if(type==MediaPlayer.Event.EndReached&&!live&&!paused)episodeEnd.run();
                 if(type==MediaPlayer.Event.EncounteredError||(type==MediaPlayer.Event.EndReached&&live&&!paused)){
-                    android.util.Log.w("SalonPlayback","VLC playback failed");next();
+                    android.util.Log.w("SalonPlayback","VLC playback failed");failed(token);
                 }else if(type==MediaPlayer.Event.Playing){
+                    applyAudioProfile();
                     if(!live&&resumeAt>0){vlc.setTime(resumeAt);resumeAt=0;}
                     restoreVlcQuality();
-                    ready(token,"VLC");
-                }else if(showingVideo){restoreVlcQuality();ready(token,"VLC");}
+                    if(videoOutput[0]||!live||!LiveEnginePolicy.uhd(title))ready(token,"VLC");
+                    else if(deadline==null&&!paused)watch(token);
+                }else if(showingVideo){
+                    if(!videoOutput[0])videoConfirmed(token,0);
+                    videoOutput[0]=true;
+                    restoreVlcQuality();ready(token,"VLC");}
                 else if(type==MediaPlayer.Event.Buffering&&buffering<100f&&!paused&&deadline==null)watch(token);
             });
         });
@@ -1448,6 +1672,7 @@ final class SalonPlayback {
     long duration(){return exo!=null?exo.getDuration():vlc!=null?vlc.getLength():0;}
     void pause(){
         paused=true;
+        if(pendingRetry!=null)timer.removeCallbacks(pendingRetry);
         frame.setKeepScreenOn(false);
         showControls();
         pauseIcon();
@@ -1457,6 +1682,7 @@ final class SalonPlayback {
     }
 
     void resume(){
+        if(playbackFailed){restartAt(0);return;}
         paused=false;
         pauseIcon();
         if(waitingForForegroundPlayback){
@@ -1464,6 +1690,7 @@ final class SalonPlayback {
             restartAt(index);
             return;
         }
+        if(pendingRetry!=null){timer.removeCallbacks(pendingRetry);timer.post(pendingRetry);return;}
         frame.setKeepScreenOn(exo!=null||vlc!=null);
         showControls();
         if(exo!=null)exo.play();
@@ -1491,7 +1718,9 @@ final class SalonPlayback {
         java.util.concurrent.Executors.newSingleThreadExecutor();
 
     private void clearEngine(){
+        if(pendingRetry!=null){timer.removeCallbacks(pendingRetry);pendingRetry=null;}
         cancelDeadline();
+        stopTranslation();
         if(exoView!=null){exoView.setPlayer(null);video.removeView(exoView);exoView=null;}
         if(exo!=null){exo.release();exo=null;}
         var oldPlayer=vlc;
@@ -1514,6 +1743,7 @@ final class SalonPlayback {
             }
         });
     }
-    void close(){if(closed)return;closed=true;frame.setKeepScreenOn(false);if(trackMenu!=null)trackMenu.dismiss();timer.removeCallbacksAndMessages(null);var attributes=activity.getWindow().getAttributes();attributes.screenBrightness=initialBrightness;activity.getWindow().setAttributes(attributes);clearEngine();}
+    void close(){if(closed)return;closed=true;light.close();frame.setKeepScreenOn(false);if(trackMenu!=null)trackMenu.dismiss();timer.removeCallbacksAndMessages(null);var attributes=activity.getWindow().getAttributes();attributes.screenBrightness=initialBrightness;activity.getWindow().setAttributes(attributes);clearEngine();}
 }
+
 

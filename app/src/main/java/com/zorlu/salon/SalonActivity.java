@@ -42,12 +42,71 @@ public final class SalonActivity extends Activity {
     private Library.Source source;
     private static final long REMINDER_LEAD=5*60*1000L;
     private record ProgrammeReminder(String channelId,String channelName,String title,long startsAt){}
-    private boolean foreground;
+    private volatile boolean foreground;
+    private boolean lowRamTv;
+    private String pendingLive="";
+    boolean lightMode(){return lowRamTv&&!phoneMode();}
+    private String resumeKey(Library.Item item){
+        return java.util.UUID.nameUUIDFromBytes((recentLiveKey()+"|"+liveHistoryId(item))
+            .getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+    }
+    void liveReady(SalonPlayback sender,long millis){
+        if(sender!=player||playing==null||playing.kind()!=0)return;
+        var edit=preferences.edit().putLong("lastTuneMs",millis);
+        if(!playing.adult()&&limited==null&&preferences.getBoolean("resumeLive",true))
+            edit.putString("activeLive",resumeKey(playing));
+        edit.apply();
+    }
+    private void resumeOnce(){
+        if(pendingLive.isEmpty()||recentLive.isEmpty()||!foreground||player!=null)return;
+        String key=pendingLive;pendingLive="";
+        if(!"Anasayfa".equals(screen)||limited!=null||preferences.getInt("limitedMode",0)!=0||
+           SalonOptions.option(preferences,"liveEngine",0,3)==2||!preferences.getBoolean("resumeLive",true))return;
+        for(var item:recentLive)if(!item.adult()&&item.kind()==0&&key.equals(resumeKey(item))){
+            open(item);return;
+        }
+    }
+    private void performanceDialog(){
+        android.app.ActivityManager am=getSystemService(android.app.ActivityManager.class);
+        var mem=new android.app.ActivityManager.MemoryInfo();
+        am.getMemoryInfo(mem);
+        String exit="Kayıt yok";
+        if(android.os.Build.VERSION.SDK_INT>=30){
+            try{
+                var list=am.getHistoricalProcessExitReasons(getPackageName(),0,1);
+                if(!list.isEmpty()){
+                    var event=list.get(0);
+                    exit=switch(event.getReason()){
+                        case 3 -> "Bellek yetersiz";
+                        case 4,5 -> "Çökme";
+                        case 6 -> "Yanıt vermedi";
+                        case 10 -> "Kullanıcı işlemi";
+                        default -> "Android kodu "+event.getReason();
+                    };
+                }
+            }catch(RuntimeException e){exit="Erişilemiyor";}
+        }else exit="Android 11 gerektirir";
+        long ms=preferences.getLong("lastTuneMs",-1);
+        String info="Hafif mod "+(lightMode()?"açık":"kapalı")+"\nUygulama (PSS) "+android.os.Debug.getPss()/1024+
+            " MB · Kullanılabilir "+mem.availMem/1048576+" MB\nSon kapanma "+exit+"\nSon kanal açılışı "+(ms<0?"—":ms+" ms");
+        new AlertDialog.Builder(this).setTitle("Performans ve açılış")
+            .setMultiChoiceItems(new String[]{"Son canlı kanala dön","Tekrar açılışta videoyu atla"},
+                new boolean[]{preferences.getBoolean("resumeLive",true),preferences.getBoolean("fastLaunch",true)},
+                (dialog,i,enabled)->{
+                    var edit=preferences.edit().putBoolean(i==0?"resumeLive":"fastLaunch",enabled);
+                    if(i==0&&!enabled){pendingLive="";edit.remove("activeLive");}
+                    edit.apply();
+                }).setPositiveButton("Tamam",null)
+            .setNeutralButton("Ölçümler",(d,i)->new AlertDialog.Builder(this).setTitle("Performans").setMessage(info)
+                .setPositiveButton("Tamam",null).show()).show();
+    }
     private AlertDialog reminderAlert;
     private final Runnable reminderCheck=this::checkProgrammeReminders;
     private Library.Catalog data=new Library.Catalog(Collections.emptyList(),"");
     private LinearLayout page, body;
     private SalonPlayback player;
+    boolean videoFocus(View v){return player!=null&&player.videoFocus(v);}
+    int scoreTop(){return player==null?0:player.scoreTop();}
     private SalonMultiScreen multiScreen;
     private List<List<Library.Item>> indexed=Arrays.asList(Collections.emptyList(),Collections.emptyList(),Collections.emptyList());
     private Map<String,List<Library.Item>> filmGenres=Collections.emptyMap();
@@ -56,8 +115,10 @@ public final class SalonActivity extends Activity {
     private int filmGenre,filmPosition;
     private Library.Item filmDetailItem;
     private Library.Item playing;
-    private android.media.MediaPlayer introSound;
+    private VideoView intro;
+    private final Runnable introTimeout=this::endIntro;
     private ExoPlayer livePreviewPlayer;
+    private TextView livePreviewMessage;
     private PlayerView livePreviewView;
     private Runnable pendingLivePreview, updateLiveProgramme, livePreviewTimeout;
     private Library.Item selectedLiveChannel;
@@ -103,59 +164,64 @@ public final class SalonActivity extends Activity {
         stage.setBackgroundColor(0xff040b19);
         stage.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
             | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-        Bitmap emblem=BitmapFactory.decodeResource(getResources(),R.drawable.intro_gold_emblem);
-        View logo=new View(this){
-            private final Paint imagePaint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
-            private final Paint lightPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
-            private final RectF frame=new RectF();
-            private final RectF rimBounds=new RectF();
-            private final Path rim=new Path();
-            private final LinearGradient light=new LinearGradient(-1f,0f,1f,0f,
-                new int[]{0x00ffda98,0x50ffdf9d,0x00ffda98},null,Shader.TileMode.CLAMP);
-            private final Matrix lightPosition=new Matrix();
-            private final long started=SystemClock.uptimeMillis();
-
-            @Override protected void onDraw(Canvas canvas){
-                boolean animated=android.animation.ValueAnimator.areAnimatorsEnabled();
-                long elapsed=animated?SystemClock.uptimeMillis()-started:2500L;
-                float entry=Math.min(1f,elapsed/1050f);
-                float eased=1f-(1f-entry)*(1f-entry);
-                float fit=Math.min(getWidth()/(float)emblem.getWidth(),getHeight()/(float)emblem.getHeight());
-                float width=emblem.getWidth()*fit*(0.9f+0.1f*eased);
-                float height=emblem.getHeight()*fit*(0.9f+0.1f*eased);
-                float left=(getWidth()-width)/2f;
-                float top=(getHeight()-height)/2f;
-                frame.set(left,top,left+width,top+height);
-                imagePaint.setAlpha(Math.round(255f*eased));
-                canvas.drawBitmap(emblem,null,frame,imagePaint);
-
-                if(elapsed>=650 && elapsed<2250){
-                    float progress=(elapsed-650f)/1600f;
-                    rimBounds.set(left+width*.292f,top+height*.113f,left+width*.708f,top+height*.865f);
-                    rim.rewind();
-                    rim.addOval(rimBounds,Path.Direction.CW);
-                    float beamCenter=rimBounds.left+rimBounds.width()*(1.3f*progress-.15f);
-                    lightPosition.setScale(width*.055f,1f);
-                    lightPosition.postTranslate(beamCenter,0f);
-                    light.setLocalMatrix(lightPosition);
-                    lightPaint.setShader(light);
-                    lightPaint.setAlpha(Math.round(255f*(float)Math.sin(Math.PI*progress)));
-                    int layer=canvas.save();
-                    canvas.clipPath(rim);
-                    canvas.drawRect(rimBounds,lightPaint);
-                    canvas.restoreToCount(layer);
-                }
-                if(elapsed<2250)postInvalidateOnAnimation();
-            }
-        };
-        stage.addView(logo,new FrameLayout.LayoutParams(MATCH,MATCH,Gravity.CENTER));
         setContentView(stage);
-        introSound=android.media.MediaPlayer.create(this,R.raw.intro_sound);
-        if(introSound!=null)introSound.start();
-        timer.postDelayed(()->{
-            if(isFinishing()||isDestroyed())return;
-            releaseIntroSound();appUpdate=new SalonUpdate(this);appUpdate.checkAtStartup(this::start);
-        },3100);
+        TvFocus.watch(this);
+        getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((old,next)->{
+            if(overlay!=null)overlay.avoid(old,next);
+        });
+        android.app.ActivityManager manager=getSystemService(android.app.ActivityManager.class);
+        var ram=new android.app.ActivityManager.MemoryInfo();
+        manager.getMemoryInfo(ram);
+        lowRamTv=manager.isLowRamDevice()||ram.totalMem<=2147483648L;
+        if(lightMode())images.resize(2*1024*1024);
+        pendingLive=preferences.getString("activeLive","");
+        preferences.edit().remove("activeLive").apply();
+        if(preferences.contains("deviceMode")&&preferences.getBoolean("fastLaunch",true)
+            &&installedVersion().equals(preferences.getString("seenRelease","")))return;
+        boolean uhd=false;
+        android.view.Display.Mode mode=getWindowManager().getDefaultDisplay().getMode();
+        if(Math.max(mode.getPhysicalWidth(),mode.getPhysicalHeight())>=3840){
+            try{
+                android.media.MediaFormat fmt=android.media.MediaFormat.createVideoFormat("video/avc",3840,2160);
+                fmt.setInteger(android.media.MediaFormat.KEY_FRAME_RATE,32);
+                uhd=new android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).findDecoderForFormat(fmt)!=null;
+            }catch(RuntimeException ignored){}
+        }
+        playIntro(stage,uhd);
+    }
+    private void playIntro(FrameLayout stage,boolean uhd){
+        VideoView clip=new VideoView(this);
+        intro=clip;
+        stage.addView(clip,0,new FrameLayout.LayoutParams(MATCH,MATCH,Gravity.CENTER));
+        TextView skip=text("Atla  ›",16,WHITE,true);
+        selectable(skip,0xcc0a1724);
+        skip.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams at=new FrameLayout.LayoutParams(dp(104),dp(46),Gravity.BOTTOM|Gravity.END);
+        at.setMargins(dp(16),dp(16),dp(16),dp(16));
+        stage.addView(skip,at);
+        skip.setOnClickListener(v->endIntro());
+        skip.requestFocus();
+        clip.setOnPreparedListener(mp->{
+            if(intro!=clip)return;
+            if(preferences.getInt("introMute",0)==1)mp.setVolume(0,0);
+            clip.start();
+        });
+        clip.setOnCompletionListener(mp->{if(intro==clip)endIntro();});
+        clip.setOnErrorListener((mp,what,extra)->{
+            if(intro==clip){
+                if(uhd){releaseIntroSound();stage.removeAllViews();playIntro(stage,false);}
+                else endIntro();
+            }
+            return true;
+        });
+        timer.postDelayed(introTimeout,9500);
+        clip.setVideoURI(android.net.Uri.parse("android.resource://"+getPackageName()+"/"+(uhd?R.raw.salon_intro2160:R.raw.salon_intro1080)));
+    }
+    private void endIntro(){
+        if(appUpdate!=null||isFinishing()||isDestroyed())return;
+        releaseIntroSound();
+        appUpdate=new SalonUpdate(this);
+        appUpdate.checkAtStartup(()->{start();appUpdate.autoPlayers();},SalonOptions.option(preferences,UPDATE_AUTO_DOWNLOAD,1,2)==1);
     }
     private String installedVersion(){
         try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
@@ -200,16 +266,26 @@ public final class SalonActivity extends Activity {
         finishStartup();
     }
     private void releaseIntroSound(){
-        if(introSound==null)return;
-        introSound.release();
-        introSound=null;
+        timer.removeCallbacks(introTimeout);
+        VideoView old=intro;intro=null;
+        if(old!=null)old.stopPlayback();
+    }
+    void snapshotForUpdate() throws Exception{
+        android.util.AtomicFile backup=new android.util.AtomicFile(new java.io.File(getNoBackupFilesDir(),"before-update.json"));
+        var out=backup.startWrite();
+        try{SalonBackup.write(preferences,out);backup.finishWrite(out);}
+        catch(Exception e){backup.failWrite(out);throw e;}
     }
     private boolean phoneMode(){return "phone".equals(preferences.getString("deviceMode","tv"));}
     private void applyDeviceOrientation(){
-        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        setRequestedOrientation(phoneMode()?android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER:android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
     }
     private void finishStartup(){
         applyDeviceOrientation();
+        if(!installedVersion().equals(preferences.getString("seenRelease",""))){
+            preferences.edit().putString("seenRelease",installedVersion()).apply();
+            releaseHistory();
+        }
         if(startupSource==null)setup();
         else{
             if(startupLead!=null){
@@ -293,39 +369,51 @@ public final class SalonActivity extends Activity {
     private View button(String label,boolean primary,Runnable action){
         TextView v=text(label,14,primary?BLACK:WHITE,true);
         v.setGravity(Gravity.CENTER);v.setPadding(dp(13),dp(8),dp(13),dp(8));
-        selectable(v,primary?AMBER:PANEL);v.setOnClickListener(w->action.run());return v;
+        selectable(v,primary?AMBER:PANEL);if(preferences!=null&&phoneMode()){v.setFocusableInTouchMode(false);v.setMinHeight(dp(48));}v.setOnClickListener(w->action.run());return v;
     }
     private void gap(LinearLayout parent,int size){parent.addView(new View(this),new LinearLayout.LayoutParams(1,dp(size)));}
     private LinearLayout brand(){
         LinearLayout line=row();
-        ImageView logo=new ImageView(this);
-        logo.setImageResource(R.drawable.brand_gold_card);
-        logo.setContentDescription("ZORLU IPTV");
-        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        line.addView(logo,new LinearLayout.LayoutParams(dp(compactFilms()?104:150),MATCH));
+        ImageView logo=new ImageView(this){
+            @Override protected void onDraw(Canvas canvas){
+                Drawable art=getDrawable();
+                if(art==null)return;
+                // The original 16:9 image contains the entire plaque between 26% and 74%.
+                int w=art.getIntrinsicWidth(),h=art.getIntrinsicHeight();
+                float scale=Math.min((float)getWidth()/w,getHeight()/(h*.48f));
+                int save=canvas.save();
+                canvas.translate(getWidth()/2f,getHeight()/2f);
+                canvas.scale(scale,scale);
+                canvas.translate(-w/2f,-h/2f);
+                canvas.clipRect(0,h*.26f,w,h*.74f);
+                art.setBounds(0,0,w,h);
+                art.setFilterBitmap(true);
+                art.draw(canvas);
+                canvas.restoreToCount(save);
+            }
+        };
+        logo.setImageResource(R.drawable.salon_brand13);
+        logo.setContentDescription("ZORLU IPTV SALON");
+        line.addView(logo,new LinearLayout.LayoutParams(dp(phoneMode()?218:228),MATCH,1));
         return line;
     }
     private LinearLayout brand(int labelSize,int logoSize){
-        LinearLayout line=row();ImageView logo=new ImageView(this);
-        logo.setImageResource(R.drawable.logo);line.addView(logo,new LinearLayout.LayoutParams(dp(logoSize),dp(logoSize)));
-        TextView name=text("ZORLUIPTV",labelSize,WHITE,true);
-        android.text.SpannableString style=new android.text.SpannableString("ZORLUIPTV");
-        style.setSpan(new android.text.style.ForegroundColorSpan(0xff26dcfa),5,9,0);
-        style.setSpan(new android.text.style.ForegroundColorSpan(0xfff5f9ff),0,5,0);name.setText(style);
-        line.addView(name);return line;
+        return brand();
     }
     private void startPage(String active,boolean tabs){
         playlistFileReceiver=null;
         closeMultiScreen();
         if(body!=null&&screen.equals("Anasayfa")&&!active.equals("Anasayfa")){
-            View focused=page.findFocus();if(focused!=null&&focused.getTag() instanceof String key)homeFocus=key;
+            View focused=page.findFocus();if(focused!=null&&focused.getTag() instanceof String key&&key.startsWith("home:")){
+                homeFocus=key;preferences.edit().putString("lastHomeFocus",key).apply();
+            }
         }
         stopLivePreview();cancelMediaPreview();updateLiveProgramme=null;
         screen=active; duringBack=null;
         page=column();page.setBackgroundColor(themeColor(0));
-        int inset=compactHome()?12:27;
-        page.setPadding(dp(inset),dp(11),dp(inset),dp(12));
-        LinearLayout navbar=row();navbar.addView(brand(),new LinearLayout.LayoutParams(tabs?dp(180):WRAP,dp(42)));
+        int inset=phoneMode()?12:27;
+        page.setPadding(dp(inset),dp(phoneMode()?5:11),dp(inset),dp(phoneMode()?5:12));
+        LinearLayout navbar=row();if(!tabs||!phoneMode())navbar.addView(brand(),new LinearLayout.LayoutParams(tabs?dp(180):WRAP,dp(42)));
         if(tabs){
             String[] labels={"Canlı TV","Filmler","Diziler","Ara","Ayarlar"};
             Runnable[] actions={this::live,()->catalog(1),()->catalog(2),this::search,this::settings};
@@ -333,21 +421,31 @@ public final class SalonActivity extends Activity {
                 boolean selected=active.equals(labels[i]);
                 int index=i;
                 TextView tab=text(labels[i],15,selected?AMBER:WHITE,true);
-                tab.setGravity(Gravity.CENTER);
+                tab.setGravity(Gravity.CENTER);if(phoneMode())tab.setAutoSizeTextTypeUniformWithConfiguration(10,15,1,2);
                 selectable(tab,selected?0xff302317:BLACK);
                 tab.setOnClickListener(v->actions[index].run());
-                navbar.addView(tab,new LinearLayout.LayoutParams(0,dp(38),1));
+                navbar.addView(tab,new LinearLayout.LayoutParams(0,dp(phoneMode()?48:38),1));
                 if(selected) tab.requestFocus();
             }
         }
         boolean homePage=active.equals("Anasayfa");
-        if(homePage)page.addView(navbar,new LinearLayout.LayoutParams(MATCH,dp(46)));
+        if(homePage){
+            if(compactHome()){
+                navbar.setGravity(Gravity.CENTER);
+                View logo=navbar.getChildAt(0);
+                int h=getResources().getConfiguration().screenHeightDp;
+                int size=homeBrandHeight(h);
+                logo.getLayoutParams().width=dp(Math.min(getResources().getConfiguration().screenWidthDp-32,size*37/10));
+                logo.getLayoutParams().height=dp(size);
+            }
+            page.addView(navbar,new LinearLayout.LayoutParams(MATCH,compactHome()?WRAP:dp(46)));
+        }
         else page.addView(navbar);
         gap(page,homePage?4:9);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);
         body=column();scroll.addView(body);
         page.addView(scroll,new LinearLayout.LayoutParams(MATCH,0,1));
-        setContentView(page);
+        showContent(page,!homePage && !active.equals("Ayarlar") && !active.equals("Kurulum") && !active.equals("Cihazını Seç") && !active.equals("Bağlantı") && !active.equals("Yükleniyor"));
     }
     private void setup(){
         startPage("Kurulum",false);
@@ -400,7 +498,7 @@ public final class SalonActivity extends Activity {
         heading.addView(headingText,new LinearLayout.LayoutParams(0,WRAP,1));
         TextView save=(TextView)button("✓",true,()->{});save.setContentDescription(tr("Kaydet"));
         heading.addView(save,new LinearLayout.LayoutParams(dp(52),WRAP));
-        EditText listName=field(form,"Liste adı","İsteğe bağlı",1);
+        EditText listName=field(form,"Liste adı","Örn. Ev yayınları",1);
         listName.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(80)});
         EditText user=xtream?field(form,"Kullanıcı adı","",1):null;
         EditText password=xtream?field(form,"Şifre","",129):null;
@@ -436,7 +534,7 @@ public final class SalonActivity extends Activity {
         PlaylistOptions initial=draft!=null?PlaylistOptions.from(draft):editing==null?PlaylistOptions.DEFAULTS:editing.options();
         String[] localFile={editing!=null&&editing.address().startsWith("content:")?editing.address():""};
         if(editing!=null){
-            listName.setText(editing.name());
+            listName.setText(editing.displayName());
             if(localFile[0].isEmpty())address.setText(editing.address());
             if(xtream){user.setText(editing.user());password.setText(editing.password());}
         }
@@ -513,7 +611,11 @@ public final class SalonActivity extends Activity {
             PlaylistOptions options=optionsFor.apply(agent);
             Library.Source candidate=new Library.Source(xtream?url.replaceAll("/+$",""):url,login,secret,
                 guideUrl,listName.getText().toString().trim(),options);
-            if(options.enabled())connect(candidate,true,feedback);
+            if(candidate.name().isBlank()){
+                Library.Source previous=findProfile(candidate);
+                candidate=candidate.named(previous==null?candidate.displayName():previous.displayName());
+            }
+            if(options.enabled())connect(candidate,true,feedback,candidate.sameConnection(findProfile(candidate)));
             else saveDisabledPlaylist(candidate);
         });
         if(!phoneMode())back.requestFocus();
@@ -560,6 +662,13 @@ public final class SalonActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent intent){
         super.onActivityResult(request,result,intent);
+        if(request==1047){
+            if(result==RESULT_OK&&intent!=null){
+                ArrayList<String> words=intent.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+                if(words!=null&&!words.isEmpty()&&data!=null)salonVoice(words.get(0));
+            }
+            return;
+        }
         if(request==SalonUpdate.INSTALL_PERMISSION){
             if(appUpdate!=null)appUpdate.installAfterPermission();
             return;
@@ -597,7 +706,10 @@ public final class SalonActivity extends Activity {
         android.net.Uri uri=intent.getData();
         try{
             getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            connect(new Library.Source(uri.toString(),"","",""),true,null);
+            Library.Source file=new Library.Source(uri.toString(),"","","");
+            Library.Source saved=findProfile(file);
+            if(saved!=null)openProfile(saved);
+            else connect(file.named(file.displayName()),true,null);
         }catch(Exception e){Toast.makeText(this,"Dosyaya erişilemedi.",Toast.LENGTH_LONG).show();}
     }
     private void connect(Library.Source candidate,boolean save,TextView feedback){
@@ -608,12 +720,19 @@ public final class SalonActivity extends Activity {
     }
     private void connect(Library.Source candidate,boolean save,TextView feedback,boolean cacheFirst,boolean automatic){
         boolean switching=save&&feedback==null&&source!=null&&!candidate.equals(source);
+        boolean updateOnly=!save&&!cacheFirst&&!candidate.sameAccount(source);
         if(busy){
-            if(switching)Toast.makeText(this,"Bir yayın listesi yükleniyor. Bitince tekrar dene.",Toast.LENGTH_LONG).show();
+            if(!automatic)Toast.makeText(this,"Bir yayın listesi yükleniyor. Bitince tekrar dene.",Toast.LENGTH_LONG).show();
+            return;
+        }
+        if(save&&candidate.sameConnection(source)){
+            if(!candidate.equals(source)){remember(candidate,true,false);source=candidate;}
+            home();
             return;
         }
         busy=true;
         if(feedback!=null)feedback.setText("Kaynak doğrulanıyor…");
+        else if(updateOnly)Toast.makeText(this,"Liste güncelleniyor…",Toast.LENGTH_SHORT).show();
         else if(source==null){
             startPage("Yükleniyor",false);body.addView(text("Yayın listesi yükleniyor…",22,WHITE,true));
         }else if(switching)Toast.makeText(this,"Seçilen kullanıcı açılıyor…",Toast.LENGTH_SHORT).show();
@@ -635,7 +754,18 @@ public final class SalonActivity extends Activity {
                         for(String line;(line=input.readLine())!=null;){if(content.length()>48000000)throw new java.io.IOException();content.append(line).append('\n');}
                     }
                     result=Library.m3uCatalog(content.toString(),null,candidate.options());
-                }else result=Library.load(candidate,cacheFirst&&!save?live->publishCatalog(candidate,live,false):null);
+                }else result=Library.load(candidate,cacheFirst&&!save?live->publishCatalog(candidate,live,false,true):null);
+                if(updateOnly){
+                    Library.Catalog prior=Library.readCache(this,candidate,false);
+                    if(prior!=null&&result.items().size()<prior.items().size()/2)
+                        throw new java.io.IOException("Incomplete catalogue");
+                    if(!Library.writeCache(this,candidate,result))throw new java.io.IOException("Cache write failed");
+                    runOnUiThread(()->{
+                        busy=false;
+                        if(!isFinishing()&&!isDestroyed())Toast.makeText(this,"Liste güncellendi.",Toast.LENGTH_SHORT).show();
+                    });
+                    return;
+                }
                 if(source!=null&&source.equals(candidate)&&!cacheFirst&&result.items().size()<data.items().size()/2)
                     throw new java.io.IOException("Incomplete catalogue");
                 publishCatalog(candidate,result,save);
@@ -648,7 +778,8 @@ public final class SalonActivity extends Activity {
                 runOnUiThread(()->{
                     busy=false;if(isFinishing()||isDestroyed())return;
                     if(automatic){schedulePlaylistRefresh();return;}
-                    if(feedback!=null)feedback.setText("Kaynak açılamadı. Adresi ve giriş bilgilerini kontrol et.");
+                    if(updateOnly)Toast.makeText(this,"Liste güncellenemedi.",Toast.LENGTH_LONG).show();
+                    else if(feedback!=null)feedback.setText("Kaynak açılamadı. Adresi ve giriş bilgilerini kontrol et.");
                     else if(switching)dashboardUnavailable("Kullanıcı değiştirilemedi",
                             "Seçilen hesabın yayın listesi açılamadı. Sunucu adresini ve giriş bilgilerini kontrol et.");
                     else if(source!=null)Toast.makeText(this,"Liste güncellenemedi. Önceki liste kullanılmaya devam ediyor.",Toast.LENGTH_LONG).show();
@@ -658,6 +789,9 @@ public final class SalonActivity extends Activity {
         });
     }
     private void publishCatalog(Library.Source candidate,Library.Catalog result,boolean save){
+        publishCatalog(candidate,result,save,false);
+    }
+    private void publishCatalog(Library.Source candidate,Library.Catalog result,boolean save,boolean partial){
         List<List<Library.Item>> groups=Arrays.asList(new ArrayList<>(),new ArrayList<>(),new ArrayList<>());
         for(Library.Item item:result.items())if(!item.adult())groups.get(item.kind()).add(item);
         groups.get(1).sort(Comparator.comparingLong(Library.Item::added).reversed());
@@ -686,8 +820,9 @@ public final class SalonActivity extends Activity {
             boolean guideChanged=newAccount||!result.guides().equals(data.guides())
                 ||result.items().size()!=data.items().size()||result.updated()>data.updated();
             if(!newAccount&&player==null&&!busy&&screen.equals("Kurulum"))return;
-            busy=false;
-            source=candidate;data=result;indexed=groups;filmGenres=filmIndex;seriesGenres=seriesIndex;channelGenres=channelIndex;
+            busy=partial;
+            if(!Objects.equals(candidate,source))resetSession();
+            source=candidate;data=result;indexed=groups;filmGenres=filmIndex;seriesGenres=seriesIndex;channelGenres=channelIndex;if(reloadLimited!=null)reloadLimited.run();
             alternateFilmArt=alternateArt;
             channelNumbers.clear();
             List<Library.Item> numberedChannels=channelGenres.getOrDefault("Tüm Kanallar",items(0));
@@ -713,6 +848,7 @@ public final class SalonActivity extends Activity {
                 if(newAccount||screen.equals("Yükleniyor")||screen.equals("Bağlantı")||screen.equals("Anasayfa"))home();
                 else if(screen.equals("Filmler"))filmBrowser(false);
                 else if(screen.equals("Diziler")&&body.getTag()!=null)browseMedia(2,false);
+                if(candidate==startupSource)resumeOnce();
             }
         });
     }
@@ -747,35 +883,47 @@ public final class SalonActivity extends Activity {
         if(busy){Toast.makeText(this,tr("Liste yükleniyor. Biraz sonra tekrar dene."),Toast.LENGTH_SHORT).show();return;}
         boolean wasActive=candidate.sameAccount(source);
         remember(candidate,false,wasActive);
-        if(wasActive){
-            stopLivePreview();release();closeMultiScreen();guideRequest++;guideLoading=false;
-            source=null;programs=Collections.emptyMap();
-            data=new Library.Catalog(Collections.emptyList(),"");
-            indexed=Arrays.asList(Collections.emptyList(),Collections.emptyList(),Collections.emptyList());
-            channelGenres=Collections.emptyMap();filmGenres=Collections.emptyMap();seriesGenres=Collections.emptyMap();
-            recent.clear();recentLive.clear();
-            timer.removeCallbacks(playlistRefresh);
-        }
+        if(wasActive)clearActivePlaylist();
         if(source!=null)home();else setup();
         Toast.makeText(this,tr("Liste kapalı olarak kaydedildi."),Toast.LENGTH_SHORT).show();
     }
+    private void clearActivePlaylist(){
+        stopLivePreview();release();closeMultiScreen();resetSession();guideRequest++;guideLoading=false;
+        source=null;startupSource=null;startupLead=null;pendingLive="";programs=Collections.emptyMap();
+        data=new Library.Catalog(Collections.emptyList(),"");
+        indexed=Arrays.asList(Collections.emptyList(),Collections.emptyList(),Collections.emptyList());
+        channelGenres=Collections.emptyMap();filmGenres=Collections.emptyMap();seriesGenres=Collections.emptyMap();
+        recent.clear();recentLive.clear();selectedLiveChannel=null;channelNumbers.clear();
+        if(reminderAlert!=null)reminderAlert.dismiss();
+        timer.removeCallbacks(reminderCheck);timer.removeCallbacks(playlistRefresh);
+    }
+    private Library.Source findProfile(Library.Source account){
+        for(Library.Source item:savedProfiles())if(item.sameAccount(account))return item;
+        return null;
+    }
     private List<Library.Source> savedProfiles(){
         List<Library.Source> profiles=new ArrayList<>();
+        if(source!=null)profiles.add(source);
         try{
             org.json.JSONArray entries=new org.json.JSONArray(preferences.getString("profiles","[]"));
             for(int i=0;i<entries.length();i++){
-                org.json.JSONObject entry=entries.getJSONObject(i);
-                profiles.add(new Library.Source(entry.getString("address"),entry.getString("user"),
-                        entry.getString("password"),entry.getString("guide"),entry.optString("name"),
-                        PlaylistOptions.from(entry.optJSONObject("options"))));
+                org.json.JSONObject entry=entries.optJSONObject(i);
+                if(entry==null||entry.optString("address").isBlank())continue;
+                Library.Source profile=new Library.Source(entry.optString("address"),entry.optString("user"),
+                        entry.optString("password"),entry.optString("guide"),entry.optString("name"),
+                        PlaylistOptions.from(entry.optJSONObject("options")));
+                if(profiles.stream().noneMatch(profile::sameAccount))profiles.add(profile);
             }
         }catch(org.json.JSONException ignored){}
         return profiles;
     }
     private void remember(Library.Source candidate,boolean activate,boolean clearActive){
+        saveProfiles(candidate,activate,clearActive,false);
+    }
+    private void saveProfiles(Library.Source candidate,boolean activate,boolean clearActive,boolean delete){
         List<Library.Source> profiles=savedProfiles();
         profiles.removeIf(candidate::sameAccount);
-        profiles.add(0,candidate);
+        if(!delete)profiles.add(0,candidate);
         org.json.JSONArray entries=new org.json.JSONArray();
         try{
             for(Library.Source profile:profiles)entries.put(new org.json.JSONObject()
@@ -787,7 +935,8 @@ public final class SalonActivity extends Activity {
                 .putString("password",candidate.password()).putString("guide",candidate.guide())
                 .putString("listName",candidate.name()).putString("playlistOptions",candidate.options().json().toString());
             else if(clearActive)editor.remove("address").remove("user").remove("password").remove("guide")
-                .remove("listName").remove("playlistOptions");
+                .remove("listName").remove("playlistOptions").remove("activeLive");
+            if(delete)editor.remove("playlistDraft."+historyKey(candidate)).remove("epg."+historyKey(candidate));
             editor.apply();
         }catch(org.json.JSONException ignored){}
     }
@@ -796,23 +945,74 @@ public final class SalonActivity extends Activity {
         String[] choices=new String[profiles.size()+1];
         for(int i=0;i<profiles.size();i++){
             Library.Source profile=profiles.get(i);
-            String name=profile.name().isBlank()&&profile.user().isEmpty()?"M3U listesi "+(i+1):profile.displayName();
+            String name=profile.displayName();
             choices[i]=!profile.options().enabled()?name+" · Kapalı":profile.equals(source)?name+" · Etkin":name;
         }
         choices[choices.length-1]="Yeni Kaynak Ekle";
-        new AlertDialog.Builder(this).setTitle("Kullanıcı Değiştir")
+        AlertDialog menu=new AlertDialog.Builder(this).setTitle(phoneMode()?"Listeler · İşlemler için basılı tut":"Listeler · İşlemler için OK’ye basılı tut")
             .setItems(choices,(dialog,index)->{
                 if(index==profiles.size())setup();
-                else{
-                    Library.Source selected=profiles.get(index);
-                    if(!selected.options().enabled())form(!selected.user().isEmpty(),selected,false);
-                    else if(!selected.equals(source))connect(selected,true,null,true);
-                }
+                else openProfile(profiles.get(index));
             })
-            .setNegativeButton("Vazgeç",null).show();
+            .setNegativeButton("Vazgeç",null).create();
+        menu.getListView().setOnItemLongClickListener((parent,row,index,id)->{
+            if(index<0||index>=profiles.size())return false;
+            menu.dismiss();
+            profileActions(profiles.get(index));
+            return true;
+        });
+        menu.show();
+    }
+    private void openProfile(Library.Source selected){
+        if(!selected.options().enabled())form(!selected.user().isEmpty(),selected,false);
+        else connect(selected,true,null,true);
+    }
+    private void profileActions(Library.Source profile){
+        new AlertDialog.Builder(this).setTitle(profile.displayName())
+            .setItems(new String[]{"Adını değiştir","Güncelle","Sil"},(dialog,index)->{
+                if(index==0)renameProfile(profile);
+                else if(index==1)connect(profile,false,null);
+                else new AlertDialog.Builder(this).setTitle("Liste silinsin mi?")
+                    .setMessage("“"+profile.displayName()+"” kayıtlı listelerden kaldırılacak.")
+                    .setNegativeButton("Vazgeç",null)
+                    .setPositiveButton("Sil",(d,i)->deleteProfile(profile)).show();
+            }).setNegativeButton("Vazgeç",null).show();
+    }
+    private void renameProfile(Library.Source profile){
+        EditText field=new EditText(this);
+        field.setSingleLine(true);field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(80)});
+        field.setText(profile.displayName());field.selectAll();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Liste adı").setView(field)
+            .setNegativeButton("Vazgeç",null).setPositiveButton("Kaydet",null).show();
+        field.requestFocus();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            String name=field.getText().toString().trim();
+            if(name.isBlank()){field.setError("Liste adı gir.");return;}
+            if(busy){field.setError("Liste yükleniyor. Biraz sonra tekrar dene.");return;}
+            Library.Source renamed=profile.named(name);
+            boolean active=profile.sameAccount(source);
+            remember(renamed,active,false);
+            if(active){
+                source=renamed;
+                if(screen.equals("Ayarlar"))settingsDetail(0);
+                else if(screen.equals("Anasayfa"))home();
+            }
+            dialog.dismiss();
+            chooseProfile();
+        });
+    }
+    private void deleteProfile(Library.Source profile){
+        if(busy){Toast.makeText(this,"Liste yükleniyor. Biraz sonra tekrar dene.",Toast.LENGTH_SHORT).show();return;}
+        boolean active=profile.sameAccount(source);
+        saveProfiles(profile,false,active,true);
+        network.execute(()->Library.deleteCache(this,profile));
+        if(active)clearActivePlaylist();
+        if(source==null||screen.equals("Kurulum"))setup();
+        if(!savedProfiles().isEmpty())chooseProfile();
+        Toast.makeText(this,"Liste silindi.",Toast.LENGTH_SHORT).show();
     }
     private String historyKey(){
-        return historyKey(source);
+        return viewerPrefix()+historyKey(source);
     }
     private String historyKey(Library.Source account){
         String identity=account.address()+"\n"+account.user();
@@ -852,6 +1052,7 @@ public final class SalonActivity extends Activity {
     }
     private void rememberLive(Library.Item channel){
         selectedLiveChannel=channel;
+        if(source!=null&&!channel.adult()){String key=rankKey(channel);preferences.edit().putInt(key,preferences.getInt(key,0)+1).apply();}
         recentLive.remove(channel);
         recentLive.add(0,channel);
         if(recentLive.size()>30)recentLive.remove(30);
@@ -870,15 +1071,19 @@ public final class SalonActivity extends Activity {
     }
     private void rememberPlayback(){
         if(player==null||playing==null||playing.kind()==0||source==null)return;
+        long pos=player.position(),duration=player.duration();
+        boolean complete=duration>5000&&pos>=duration-5000;
+        if(complete)recent.remove(playing);
         org.json.JSONArray entries=new org.json.JSONArray();
         for(Library.Item item:recent){
             try{entries.put(new org.json.JSONObject().put("url",item.url()).put("title",item.title())
                 .put("image",item.image()).put("group",item.group()).put("kind",item.kind()));}
             catch(org.json.JSONException ignored){}
         }
-        long pos=player.position(),duration=player.duration();
-        if(duration>0&&pos>=duration-5000){recent.remove(playing);return;}
-        preferences.edit().putLong(positionKey(playing),pos).putString(historyKey(),entries.toString()).apply();
+        var edit=preferences.edit().putString(historyKey(),entries.toString());
+        if(complete)edit.remove(positionKey(playing)).putBoolean("seen:"+positionKey(playing),true);
+        else if(pos>0)edit.putLong(positionKey(playing),pos);
+        edit.apply();
     }
     private boolean hideAdult(){return preferences.getBoolean("hideAdult",true);}
     private List<Library.Item> items(int kind){
@@ -913,7 +1118,7 @@ public final class SalonActivity extends Activity {
                 while(Math.max(bounds.outWidth,bounds.outHeight)/options.inSampleSize>maxSize)options.inSampleSize*=2;
                 Bitmap bmp=BitmapFactory.decodeByteArray(content,0,content.length,options);
                 if(bmp==null)return;
-                images.put(cacheKey,bmp);
+                if(foreground)images.put(cacheKey,bmp);
                 runOnUiThread(()->{if(path.equals(view.getTag()))view.setImageBitmap(bmp);});
             }catch(Exception ignored){}
         });
@@ -956,7 +1161,7 @@ public final class SalonActivity extends Activity {
             LinearLayout card=column();selectable(card,PANEL);card.setClipToOutline(true);
             ImageView art=new ImageView(this);art.setScaleType(wide?ImageView.ScaleType.CENTER_INSIDE:ImageView.ScaleType.CENTER_CROP);
             poster(art,item.image());card.addView(art,new LinearLayout.LayoutParams(MATCH,0,1));
-            TextView name=text(title(item.title()),14,WHITE,true);name.setMaxLines(2);
+            TextView name=text((source!=null&&item.kind()!=0&&preferences.getBoolean("seen:"+positionKey(item),false)?"✓ ":"")+title(item.title()),14,WHITE,true);name.setMaxLines(2);
             name.setEllipsize(android.text.TextUtils.TruncateAt.END);name.setPadding(dp(8),dp(6),dp(6),dp(6));card.addView(name);
             card.setOnClickListener(v->open(item));
             LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(dp(wide?207:134),dp(wide?116:178));
@@ -965,7 +1170,11 @@ public final class SalonActivity extends Activity {
         HorizontalScrollView scroll=new HorizontalScrollView(this);scroll.setHorizontalScrollBarEnabled(false);
         scroll.addView(items);body.addView(scroll);
     }
-    private boolean compactHome(){return preferences!=null&&phoneMode()&&getResources().getConfiguration().screenWidthDp<600;}
+    private int homeBrandHeight(int h){
+        return (h<640?44:h<740?56:72)+(SalonOptions.option(preferences,"brandScale",1,3)-1)*12;
+    }
+    private boolean compactHome(){return preferences!=null&&phoneMode()&&(getResources().getConfiguration().screenWidthDp<480||
+            getResources().getConfiguration().screenHeightDp>=getResources().getConfiguration().screenWidthDp);}
     private void home(){
         if(source==null){setup();return;}
         startPage("Anasayfa",false);
@@ -973,6 +1182,10 @@ public final class SalonActivity extends Activity {
         FrameLayout toolbarArea=new FrameLayout(this);
         LinearLayout toolbar=row();
         FrameLayout.LayoutParams toolbarSlot=new FrameLayout.LayoutParams(MATCH,dp(36),Gravity.BOTTOM);
+        if(!phoneMode()){
+            toolbarSlot.width=dp(280);
+            toolbarSlot.gravity=Gravity.BOTTOM|Gravity.RIGHT;
+        }
         toolbarArea.addView(toolbar,toolbarSlot);
         TextView shortcutLabel=text("",12,AMBER,true);
         shortcutLabel.setGravity(Gravity.CENTER);
@@ -981,41 +1194,71 @@ public final class SalonActivity extends Activity {
         shortcutLabel.setBackground(shape(0xff241d15,0xffc6944d));
         shortcutLabel.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         toolbarArea.addView(shortcutLabel,new FrameLayout.LayoutParams(dp(140),dp(19),Gravity.TOP|Gravity.LEFT));
-        int weatherPanelHeight=phoneMode()?110:94;
+        boolean landscapePhone=phoneMode()&&!compact;
+        int screenH=getResources().getConfiguration().screenHeightDp;
+        boolean splitFeeds=landscapePhone&&getResources().getConfiguration().screenWidthDp>=674
+            &&(scoresEnabled()||SalonOptions.option(preferences,"showMarket",1,2)==1);
+        int weatherPanelHeight=landscapePhone?Math.min(96,Math.max(splitFeeds?92:62,screenH/5)):phoneMode()?Math.min(110,Math.max(74,screenH/8)):94;
         SalonWeatherPanel weatherPanel=new SalonWeatherPanel(this,preferences);
         if(weatherLocation==null)weatherLocation=new SalonWeatherLocation(this,preferences);
         weatherPanel.setFocusable(true);
         weatherPanel.setContentDescription("Hava durumu, saat ve konum ayarları");
         weatherPanel.setOnClickListener(v->weatherLocation.options());
-        int innerWidth=getResources().getConfiguration().screenWidthDp-(compact?24:54);
+        int innerWidth=getResources().getConfiguration().screenWidthDp-(phoneMode()?24:54);
         boolean fixedTvHeader=!phoneMode()&&innerWidth>=780;
         FrameLayout weatherArea=new FrameLayout(this);
-        int panelOffset=Math.round(innerWidth*.185f);
+        int panelOffset=Math.round(innerWidth*.225f);
         int panelWidth=dp(fixedTvHeader?Math.min(405,innerWidth-panelOffset-330):Math.min(380,innerWidth));
-        FrameLayout.LayoutParams weatherSlot=new FrameLayout.LayoutParams(panelWidth,MATCH,Gravity.CENTER_HORIZONTAL);
+        FrameLayout.LayoutParams weatherSlot=new FrameLayout.LayoutParams(landscapePhone?MATCH:panelWidth,MATCH,Gravity.CENTER_HORIZONTAL);
         weatherArea.addView(weatherPanel,weatherSlot);
         if(fixedTvHeader){
             FrameLayout.LayoutParams position=new FrameLayout.LayoutParams(panelWidth,dp(weatherPanelHeight),Gravity.TOP|Gravity.LEFT);
             position.leftMargin=dp(panelOffset);
             position.topMargin=dp(21);
             toolbarArea.addView(weatherArea,position);
+        }else if(landscapePhone){
+            LinearLayout logo=(LinearLayout)page.getChildAt(0);
+            logo.getChildAt(0).getLayoutParams().height=MATCH;
+            page.removeView(logo);
+            LinearLayout top=row();
+            top.addView(logo,new LinearLayout.LayoutParams(dp(Math.min(218,innerWidth/4)),MATCH));
+            top.addView(weatherArea,new LinearLayout.LayoutParams(0,MATCH,1));
+            body.addView(top,new LinearLayout.LayoutParams(MATCH,dp(weatherPanelHeight)));
+            if(splitFeeds){
+                LinearLayout feeds=column();
+                if(SalonOptions.option(preferences,"showMarket",1,2)==1){
+                    LinearLayout market=marketPanel();
+                    feeds.addView(market,new LinearLayout.LayoutParams(MATCH,0,1));
+                }
+                if(scoresEnabled())feeds.addView(scorePanel(),new LinearLayout.LayoutParams(MATCH,0,1));
+                top.addView(feeds,new LinearLayout.LayoutParams(0,MATCH,1));
+            }
         }else body.addView(weatherArea,new LinearLayout.LayoutParams(MATCH,dp(weatherPanelHeight)));
         weatherLocation.attach(weatherPanel);
         toolbar.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
         LinearLayout dashboardActions=row();
         LinearLayout.LayoutParams actionsSlot=new LinearLayout.LayoutParams(WRAP,MATCH);
-        actionsSlot.leftMargin=dp(12);toolbar.addView(dashboardActions,actionsSlot);
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_search,"Ara",this::search);
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_refresh,"Yenile",()->connect(source,false,null));
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_time,"Uyku Zamanlayıcısı",()->chooseSleepTimer(-1));
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_info,"Uygulama Bilgisi",this::showAppInformation);
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_settings,"Ayarlar",this::settings);
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_user,"Kullanıcı",()->new AlertDialog.Builder(this)
+        actionsSlot.leftMargin=phoneMode()?dp(12):0;toolbar.addView(dashboardActions,actionsSlot);
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_search,"Ara","Ara",this::search);
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_refresh,"Yenile","Yenile",()->connect(source,false,null));
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_time,"Zaman","Uyku Zamanlayıcısı",()->chooseSleepTimer(-1));
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_info,"Bilgi","Uygulama Bilgisi",this::showAppInformation);
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_settings,"Ayarlar","Ayarlar",this::settings);
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_user,"Kullanıcı","Kullanıcı",()->new AlertDialog.Builder(this)
             .setTitle(tr("Kullanıcı")).setItems(new String[]{tr("Kullanıcı Ekle"),tr("Kullanıcı Değiştir")},
                 (dialog,choice)->{if(choice==0)setup();else chooseProfile();}).show());
-        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.plaque_exit,"Çıkış",this::confirmExit);
-        if(compact){
-
+        dashboardShortcut(dashboardActions,shortcutLabel,R.drawable.shortcut_art_exit,"Çıkış","Çıkış",this::confirmExit);
+        if(phoneMode()){
+            toolbar.removeAllViews();
+            toolbarSlot.height=dp(48);
+            toolbar.addView(dashboardActions,new LinearLayout.LayoutParams(MATCH,MATCH));
+            for(int i=0;i<dashboardActions.getChildCount();i++){
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,MATCH,1);
+                if(i>0)lp.leftMargin=dp(2);
+                dashboardActions.getChildAt(i).setLayoutParams(lp);
+            }
+        }
+        if(compact&&innerWidth<325){
             LinearLayout quickRows=column();
             for(int row=0;row<2;row++){
                 LinearLayout quick=row();
@@ -1033,28 +1276,39 @@ public final class SalonActivity extends Activity {
             homeBrand.getChildAt(0).getLayoutParams().height=MATCH;
             page.removeViewAt(0);
             page.removeViewAt(0);
-            toolbarArea.addView(homeBrand,0,new FrameLayout.LayoutParams(WRAP,dp(62),Gravity.TOP|Gravity.LEFT));
+            toolbarArea.addView(homeBrand,0,new FrameLayout.LayoutParams(dp(panelOffset-6),dp(66),Gravity.TOP|Gravity.LEFT));
             addDashboardFeed(toolbarArea, panelOffset, panelWidth, innerWidth);
             page.addView(toolbarArea,0,new LinearLayout.LayoutParams(MATCH,dp(117)));
         }else {
-            body.addView(toolbarArea,new LinearLayout.LayoutParams(MATCH,dp(compact?109:55)));
-            addDashboardFeed(null,0,0,innerWidth);
+            body.addView(toolbarArea,new LinearLayout.LayoutParams(MATCH,dp(phoneMode()?(compact&&innerWidth<325?90:50):55)));
+            if(!landscapePhone&&(!compact||screenH>=640))addDashboardFeed(null,0,0,innerWidth);
         }
         shortcutLabel.bringToFront();
         gap(body,8);
 
         List<Library.Item> channels=items(0), films=items(1), shows=items(2);
         int cardHeight=Math.max(185,Math.round(getResources().getDisplayMetrics().heightPixels/getResources().getDisplayMetrics().density)-(fixedTvHeader?200:199));
+        if(landscapePhone){
+            int statsHeight=preferences.getBoolean("homeStats",true)?(innerWidth<830?77:36):0;
+            cardHeight=Math.max(116,Math.min(238,screenH-weatherPanelHeight-statsHeight-84));
+        }
+        String toolOrder=preferences.getString("tileOrder","0123");
+        if(!toolOrder.matches("(?!.*(.).*\\1)[0-3]{4}"))toolOrder="0123";
+        int toolCount=0;
+        for(int i=0;i<4;i++)if(preferences.getBoolean("tile"+i,true)&&preferences.getBoolean("homeTools",true))toolCount++;
+        int spare=(!scoresEnabled()&&SalonOptions.option(preferences,"showMarket",1,2)==0?48:0)
+            +(toolCount==0?99:toolCount<=2?52:0)+(preferences.getBoolean("homeStats",true)?0:80);
+        int portraitCard=Math.max(60,Math.min(195,(screenH-weatherPanelHeight-326-homeBrandHeight(screenH)+spare-(innerWidth<325?40:0))/2));
         LinearLayout featured=compact?column():row();
         View liveCard=dashboardCard("Canlı TV",0xffeb2038,0xffba112c,0,this::live);
-        LinearLayout.LayoutParams left=compact?new LinearLayout.LayoutParams(MATCH,dp(101)):
+        LinearLayout.LayoutParams left=compact?new LinearLayout.LayoutParams(MATCH,dp(portraitCard)):
             new LinearLayout.LayoutParams(0,dp(cardHeight),1);
-        left.rightMargin=dp(8);featured.addView(liveCard,left);
+        left.rightMargin=compact?0:dp(8);featured.addView(liveCard,left);
         LinearLayout right=column();
         featured.addView(right,compact?new LinearLayout.LayoutParams(MATCH,WRAP):new LinearLayout.LayoutParams(0,dp(cardHeight),2));
         LinearLayout catalogCards=row();
         if(compact)gap(right,6);
-        right.addView(catalogCards,compact?new LinearLayout.LayoutParams(MATCH,dp(100)):new LinearLayout.LayoutParams(MATCH,0,1));
+        right.addView(catalogCards,compact?new LinearLayout.LayoutParams(MATCH,dp(portraitCard)):new LinearLayout.LayoutParams(MATCH,0,1));
         dashboardSlot(catalogCards,dashboardCard("Filmler",0xff2353df,0xff162fa5,1,()->catalog(1)));
         dashboardSlot(catalogCards,dashboardCard("Diziler",0xfff7c526,0xffeca016,2,()->catalog(2)));
         gap(right,7);
@@ -1068,16 +1322,21 @@ public final class SalonActivity extends Activity {
             if(programs.isEmpty())refreshGuide();
             replayPage();
         }));
-        if(compact){
-            LinearLayout lowerTools=row();
-            for(int i=0;i<2;i++){
-                View tile=tools.getChildAt(2);tools.removeViewAt(2);dashboardSlot(lowerTools,tile);
-            }
+        View[] tiles={tools.getChildAt(0),tools.getChildAt(1),tools.getChildAt(2),tools.getChildAt(3)};
+        tools.removeAllViews();
+        LinearLayout lowerTools=row();
+        for(int i=0;i<4&&toolCount>0;i++){
+            int id=toolOrder.charAt(i)-'0';
+            if(preferences.getBoolean("tile"+id,true))dashboardSlot(compact&&tools.getChildCount()>=2?lowerTools:tools,tiles[id]);
+        }
+        if(toolCount==0)tools.setVisibility(View.GONE);
+        if(lowerTools.getChildCount()>0){
             gap(right,5);
             right.addView(lowerTools,new LinearLayout.LayoutParams(MATCH,dp(47)));
         }
         body.addView(featured);
-        View remembered=homeFocus==null?null:body.findViewWithTag(homeFocus);
+        if(homeFocus==null)homeFocus=preferences.getString("lastHomeFocus",null);
+        View remembered=homeFocus==null?null:page.findViewWithTag(homeFocus);
         if(remembered!=null)remembered.requestFocus();else liveCard.requestFocus();
         ScrollView homeScroll=(ScrollView)body.getParent();
         if(remembered==null)homeScroll.post(()->homeScroll.scrollTo(0,0));
@@ -1085,10 +1344,10 @@ public final class SalonActivity extends Activity {
 
         LinearLayout membership=row();
         int[] statIcons={R.drawable.home_symbol_0,R.drawable.home_symbol_1,R.drawable.home_symbol_2,R.drawable.home_symbol_3,R.drawable.home_symbol_4,R.drawable.home_symbol_5};
-        String[] facts={(source.name().isBlank()?"Kullanıcı Adı\n"+(source.user().isEmpty()?"—":source.user()):"Liste adı\n"+source.name()),"Üyelik Bitişi\n"+(data.expires().isEmpty()?"—":data.expires()),
+        String[] facts={"Liste adı\n"+source.displayName(),"Üyelik Bitişi\n"+(data.expires().isEmpty()?"—":data.expires()),
             "Toplam Yayın\n"+(films.size()+shows.size()+channels.size()),"Canlı TV\n"+channels.size(),"Film Sayısı\n"+films.size(),"Dizi Sayısı\n"+shows.size()};
         for(int i=0;i<facts.length;i++){
-            if(compact&&i==3){
+            if((compact||phoneMode()&&innerWidth<830)&&i==3){
                 body.addView(membership,new LinearLayout.LayoutParams(MATCH,dp(36)));gap(body,5);
                 membership=row();
             }
@@ -1102,13 +1361,14 @@ public final class SalonActivity extends Activity {
             ImageView symbol=new ImageView(this);
             symbol.setImageResource(statIcons[i]);
             symbol.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            value.addView(symbol,new LinearLayout.LayoutParams(dp(compact?39:58),dp(32)));
+            value.addView(symbol,new LinearLayout.LayoutParams(dp(phoneMode()?(compact?22:30):58),dp(32)));
             LinearLayout details=column();
             details.setPadding(dp(5),0,0,0);
             TextView title=text(fact.substring(0,lineBreak),compact?9:11,GRAY,true);
             TextView amount=text(fact.substring(lineBreak+1),compact?11:14,WHITE,true);
             for(TextView line:new TextView[]{title,amount}){
                 line.setSingleLine();
+                if(phoneMode())line.setAutoSizeTextTypeUniformWithConfiguration(8,12,1,2);
                 line.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 details.addView(line);
             }
@@ -1116,48 +1376,102 @@ public final class SalonActivity extends Activity {
             dashboardSlot(membership,value);
         }
         body.addView(membership,new LinearLayout.LayoutParams(MATCH,dp(36)));
+        if(!preferences.getBoolean("homeStats",true)){
+            for(int i=body.getChildCount()-1;i>=0&&body.getChildAt(i)!=featured;i--)body.removeViewAt(i);
+        }
+        if(!preferences.getBoolean("homeTools",true)){
+            tools.setVisibility(View.GONE);
+            if(compact)right.getChildAt(right.getChildCount()-1).setVisibility(View.GONE);
+        }
+        if((compact&&screenH<640)||(landscapePhone&&innerWidth<650))addDashboardFeed(null,0,0,innerWidth);
+        if(preferences.getBoolean("homeResume",true)){
+            List<Library.Item> watching=recent.stream().filter(it->!it.adult()&&preferences.getLong(positionKey(it),0)>0).collect(java.util.stream.Collectors.toList());
+            if(!watching.isEmpty()){
+                gap(body,8);
+                body.addView(button("▶  Kaldığın yerden devam et  ·  "+watching.get(0).title(),false,()->
+                    new AlertDialog.Builder(this).setTitle("Kaldığın yerden devam et")
+                    .setItems(watching.stream().map(it->it.title()+"  ·  "+preferences.getLong(positionKey(it),0)/60000+" dk").toArray(String[]::new),
+                        (d,i)->play(watching.get(i))).show()));
+            }
+        }
     }
     private void addDashboardFeed(FrameLayout toolbar,int weatherOffset,int weatherWidth,int innerWidth){
-        LinearLayout market=column(), scores=column();
-        market.setBackground(shape(0xff252018,0xff85633b));
-        scores.setBackground(shape(0xff102939,0xff24516a));
-        SalonTicker currency=addTicker(market,"Döviz",0xffffdf99,48);
-        SalonTicker indices=addTicker(market,"Borsa",WHITE,48);
-        SalonTicker live=addTicker(scores,"Canlı",0xff64f09e,62);
-        SalonTicker finished=addTicker(scores,"Biten",0xffff7e85,62);
+        boolean showMarket=SalonOptions.option(preferences,"showMarket",1,2)==1;
+        boolean showScores=scoresEnabled();
+        if(!showMarket&&!showScores)return;
+        LinearLayout market=showMarket?marketPanel():null;
+        LinearLayout scores=showScores?scorePanel():null;
         if(toolbar==null){
-            body.addView(market,new LinearLayout.LayoutParams(MATCH,dp(42)));
-            gap(body,4);
-            body.addView(scores,new LinearLayout.LayoutParams(MATCH,dp(44)));
+            LinearLayout feed=row();
+            if(showMarket)feed.addView(market,new LinearLayout.LayoutParams(showScores?dp(155):MATCH,MATCH));
+            LinearLayout.LayoutParams ticker=new LinearLayout.LayoutParams(0,MATCH,1);
+            ticker.leftMargin=showMarket?dp(5):0;
+            if(showScores)feed.addView(scores,ticker);
+            body.addView(feed,new LinearLayout.LayoutParams(MATCH,dp(48)));
         }else{
-            FrameLayout.LayoutParams marketSlot=new FrameLayout.LayoutParams(dp(weatherOffset-8),dp(45),Gravity.TOP|Gravity.LEFT);
-            marketSlot.topMargin=dp(66);
-            toolbar.addView(market,marketSlot);
+            FrameLayout.LayoutParams marketSlot=new FrameLayout.LayoutParams(dp(weatherOffset-8),dp(44),Gravity.TOP|Gravity.LEFT);
+            marketSlot.topMargin=dp(68);
+            if(showMarket)toolbar.addView(market,marketSlot);
             FrameLayout.LayoutParams scoresSlot=new FrameLayout.LayoutParams(
-                dp(innerWidth-weatherOffset-12)-weatherWidth,dp(44),Gravity.TOP|Gravity.RIGHT);
-            scoresSlot.topMargin=dp(14);
-            toolbar.addView(scores,scoresSlot);
+                dp(innerWidth-weatherOffset-12)-weatherWidth,dp(52),Gravity.TOP|Gravity.RIGHT);
+            scoresSlot.topMargin=dp(13);
+            if(showScores)toolbar.addView(scores,scoresSlot);
         }
-        refreshDashboardFeed(currency,SalonDashboardFeed::currency,"Kur verisi alınamadı",5*60_000);
-        refreshDashboardFeed(indices,SalonDashboardFeed::market,"Endeks verisi alınamadı",5*60_000);
-        live.setValue("İddaa skor kaynağı bağlı değil");
-        refreshDashboardFeed(finished,SalonDashboardFeed::scores,"Sonuçlar alınamadı",5*60_000);
+    }
+    private LinearLayout marketPanel(){
+        LinearLayout market=column();
+        market.setPadding(dp(6),dp(2),dp(6),dp(2));
+        market.setBackground(shape(0xff252018,0xff85633b));
+        SalonTicker indices=addDashboardTicker(market,null,WHITE,23,0);
+        SalonTicker currencies=addDashboardTicker(market,null,0xffffdf99,23,0);
+        refreshDashboardFeed(market,()->SalonDashboardFeed.market(preferences.getStringSet("watchMarket",Collections.emptySet())),"Borsa verisi alınamadı\nDöviz kurları alınamadı",
+            15*60_000,message->updateDashboardTickers(message,indices,currencies));
+        return market;
+    }
+    private LinearLayout scorePanel(){
+        LinearLayout scores=column();
+        scores.setAlpha(1f-SalonOptions.option(preferences,"scoreFade",0,10)*.1f);
+        scores.setPadding(dp(9),dp(3),dp(9),dp(3));
+        scores.setBackground(shape(0xff102939,0xff24516a));
+        int green=0xff62ed8d, red=0xffff737b;
+        SalonTicker live=addDashboardTicker(scores,"CANLI:",green,30,red);
+        SalonTicker finished=addDashboardTicker(scores,"BİTTİ:",red,30,green);
+        refreshDashboardFeed(scores,()->SalonDashboardFeed.combinedScores(preferences.getString("teams",""),result->timer.post(()->{
+            if(foreground&&preferences.getBoolean("goalAlerts",false)&&scoresEnabled())
+                Toast.makeText(this,"⚽ "+result,Toast.LENGTH_LONG).show();
+        })),
+            "Veri alınamadı\nVeri alınamadı",30_000,message->updateDashboardTickers(message,live,finished));
+        return scores;
     }
 
-    private SalonTicker addTicker(LinearLayout panel,String label,int ink,int speed){
+    private SalonTicker addDashboardTicker(LinearLayout panel,String name,int color,int speed,int lineColor){
         LinearLayout line=row();
         line.setGravity(Gravity.CENTER_VERTICAL);
-        line.setPadding(dp(5),0,dp(5),0);
-        TextView caption=text(label,10,ink,true);
-        caption.setSingleLine();
-        line.addView(caption,new LinearLayout.LayoutParams(dp(33),WRAP));
-        SalonTicker ticker=new SalonTicker(this,ink,speed);
+        if(name!=null){
+            TextView caption=text(name,11,color,true);
+            caption.setSingleLine();
+            ColorDrawable underline=new ColorDrawable(lineColor);
+            int width=(int)Math.ceil(caption.getPaint().measureText(caption.getText().toString()));
+            underline.setBounds(0,0,width,dp(2));
+            caption.setCompoundDrawablePadding(dp(1));
+            caption.setCompoundDrawables(null,null,null,underline);
+            LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(WRAP,WRAP);
+            slot.rightMargin=dp(8);
+            line.addView(caption,slot);
+        }
+        SalonTicker ticker=new SalonTicker(this,color,speed);
         line.addView(ticker,new LinearLayout.LayoutParams(0,MATCH,1));
         panel.addView(line,new LinearLayout.LayoutParams(MATCH,0,1));
         return ticker;
     }
 
-    private void refreshDashboardFeed(SalonTicker view,Callable<String> request,String fallback,long interval){
+    private static void updateDashboardTickers(String message,SalonTicker upper,SalonTicker lower){
+        String[] lines=message.split("\n",2);
+        upper.setValue(lines[0]);
+        lower.setValue(lines.length==2?lines[1]:"Veri alınamadı");
+    }
+
+    private void refreshDashboardFeed(View view,Callable<String> request,String fallback,long interval,Consumer<String> update){
         View.OnAttachStateChangeListener lifecycle=new View.OnAttachStateChangeListener(){
             private Future<?> pending;
             private final Runnable refresh=this::load;
@@ -1169,7 +1483,7 @@ public final class SalonActivity extends Activity {
                     String message=result;
                     view.post(()->{
                         if(view.isAttachedToWindow()){
-                            view.setValue(message);
+                            update.accept(message);
                             view.postDelayed(refresh,interval);
                         }
                     });
@@ -1186,16 +1500,22 @@ public final class SalonActivity extends Activity {
     }
 
     private final ExecutorService dashboardFeeds=Executors.newFixedThreadPool(2);
-    private void dashboardShortcut(LinearLayout toolbar,TextView focusLabel,int icon,String label,Runnable action){
-        ImageView shortcut=new ImageView(this);
-        shortcut.setImageResource(icon);
-        shortcut.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    private void dashboardShortcut(LinearLayout toolbar,TextView focusLabel,int icon,String caption,String label,Runnable action){
+        TextView shortcut=text(caption,8,WHITE,true);
+        shortcut.setGravity(Gravity.CENTER);
+        shortcut.setSingleLine(true);
+        shortcut.setIncludeFontPadding(false);
+        if(phoneMode())shortcut.setAutoSizeTextTypeUniformWithConfiguration(7,10,1,2);
+        Drawable illustration=getDrawable(icon);
+        illustration.setBounds(0,0,dp(22),dp(22));
+        shortcut.setCompoundDrawables(null,illustration,null,null);
+        shortcut.setBackground(shape(0xff071826,0xff375961));
         shortcut.setClipToOutline(true);
         shortcut.setFocusable(true);
         shortcut.setOnClickListener(v->action.run());
         shortcut.setForeground(plaqueFocus());
         shortcut.setContentDescription(label);shortcut.setTag("home:"+label);
-        shortcut.setOnFocusChangeListener((view,focused)->{
+        if(phoneMode())shortcut.setOnFocusChangeListener((view,focused)->{
             if(!focused){
                 if(label.contentEquals(focusLabel.getText()))focusLabel.setVisibility(View.INVISIBLE);
                 return;
@@ -1268,15 +1588,19 @@ public final class SalonActivity extends Activity {
         if(icon!=0){
             LinearLayout tile=row();
             tile.setGravity(Gravity.CENTER_VERTICAL);
-            tile.setPadding(dp(5),0,dp(14),0);
+            tile.setPadding(dp(5),0,dp(phoneMode()?3:14),0);
             tile.setBackground(shape(dark,light));
             ImageView art=new ImageView(this);
             art.setImageResource(icon);
             art.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            tile.addView(art,new LinearLayout.LayoutParams(dp(52),MATCH));
+            tile.addView(art,new LinearLayout.LayoutParams(dp(phoneMode()?32:52),MATCH));
             TextView caption=text(label.substring(label.indexOf(' ')+1).trim(),12,WHITE,true);
             caption.setPadding(dp(5),0,dp(4),0);
             caption.setMaxLines(2);
+            if(phoneMode()){
+                if(icon==R.drawable.home_symbol_7)caption.setText(tr("TV Rehberi"));
+                caption.setAutoSizeTextTypeUniformWithConfiguration(9,13,1,2);
+            }
             tile.addView(caption,new LinearLayout.LayoutParams(0,WRAP,1));
             artworkFocus(tile);
             tile.setTag("home:"+label);
@@ -1286,6 +1610,11 @@ public final class SalonActivity extends Activity {
         }
 
         TextView tile=(TextView)button(label,false,action);
+        if(phoneMode()){
+            tile.setPadding(dp(3),0,dp(3),0);
+            tile.setMaxLines(2);
+            tile.setAutoSizeTextTypeUniformWithConfiguration(9,13,1,2);
+        }
         tile.setShadowLayer(dp(2),0,dp(1),0xb8000000);
         int[] colors=tileColors(2,light,dark);
         StateListDrawable states=new StateListDrawable();
@@ -1325,8 +1654,8 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         if(kind==2){
             ImageView seriesArt=new ImageView(this);
             seriesArt.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            seriesArt.setPadding(dp(16),dp(6),dp(16),dp(30));
-            seriesArt.setImageResource(R.drawable.dashboard_series_medal);
+            seriesArt.setPadding(dp(6),dp(2),dp(6),dp(phoneMode()?0:30));
+            seriesArt.setImageResource(R.drawable.dashboard_series_episodes);
             emblem=seriesArt;
         }else{
             if(legacyDashboardArt==null)legacyDashboardArt=BitmapFactory.decodeResource(getResources(),R.drawable.dashboard_art);
@@ -1347,7 +1676,9 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
             };
         }
         card.setClipToOutline(true);
-        card.addView(emblem,new FrameLayout.LayoutParams(MATCH,MATCH));
+        FrameLayout.LayoutParams artSlot=new FrameLayout.LayoutParams(MATCH,MATCH);
+        if(phoneMode())artSlot.bottomMargin=dp(25);
+        card.addView(emblem,artSlot);
         if(android.animation.ValueAnimator.areAnimatorsEnabled()){
             android.animation.ObjectAnimator motion=android.animation.ObjectAnimator.ofFloat(emblem,View.TRANSLATION_Y,dp(3),-dp(3),dp(3));
             motion.setDuration(2900L+kind*230L);
@@ -1359,9 +1690,15 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
             });
         }
         boolean compact=compactFilms();
-        TextView label=text(name,compact?18:24,themeIndex()==0&&kind==2?0xff24170b:WHITE,true);
+        TextView label=text(kind==2?"DİZİLER":name,compact?18:24,themeIndex()==0&&kind==2?0xff24170b:WHITE,true);
         label.setPadding(dp(14),0,dp(8),dp(10));
-        card.addView(label,new FrameLayout.LayoutParams(MATCH,WRAP,Gravity.BOTTOM));
+        if(phoneMode()){
+            label.setPadding(dp(3),0,dp(3),dp(2));
+            label.setGravity(Gravity.CENTER);
+            label.setSingleLine();
+            label.setAutoSizeTextTypeUniformWithConfiguration(11,19,1,2);
+        }
+        card.addView(label,new FrameLayout.LayoutParams(MATCH,phoneMode()?dp(25):WRAP,Gravity.BOTTOM));
         card.setContentDescription(name);card.setTag("home:"+name);card.setOnClickListener(v->action.run());
         return card;
     }
@@ -1540,7 +1877,7 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         page.removeViewAt(0);
         LinearLayout header=compact?column():row();
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.addView(brand(),new LinearLayout.LayoutParams(WRAP,dp(compact?42:72)));
+        if(!phoneMode())header.addView(brand(),new LinearLayout.LayoutParams(WRAP,dp(compact?42:72)));
         LinearLayout tabs=mediaTabs(active,compact,false);
         header.addView(tabs,compact?new LinearLayout.LayoutParams(MATCH,WRAP):new LinearLayout.LayoutParams(0,WRAP,1));
         page.addView(header,0);
@@ -1551,7 +1888,7 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         LinearLayout tabs=row();
         tabs.setGravity(Gravity.CENTER_VERTICAL);
         String[] titles={"Canlı TV","Filmler","Diziler","Ara","Ayarlar"};
-        int[] icons={R.drawable.tile_live,R.drawable.tile_movies,R.drawable.tile_series,R.drawable.tile_search,R.drawable.tile_settings};
+        int[] icons={R.drawable.tile_live,R.drawable.tile_movies,R.drawable.dashboard_series_episodes,R.drawable.tile_search,R.drawable.tile_settings};
         Runnable[] actions={this::live,()->catalog(1),()->catalog(2),this::search,this::settings};
         for(int i=0;i<titles.length;i++){
             int index=i;
@@ -1563,18 +1900,27 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
             slotView.setContentDescription(tr(titles[i]));
             slotView.setFocusable(true);
             slotView.setSelected(i==active);
-            slotView.setForeground(plaqueFocus());
+            if(phoneMode())slotView.setForeground(plaqueFocus());
             slotView.setOnClickListener(view->{
                 if(fromPlayer){release();stopLivePreview();}
                 actions[index].run();
             });
             FrameLayout cell=new FrameLayout(this);
-            LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(0,dp(compact?48:70),1);
+            LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(0,dp((phoneMode()||compact?48:70)+(SalonOptions.option(preferences,"menuScale",1,3)-1)*8),1);
             slot.leftMargin=dp(4);
             tabs.addView(cell,slot);
             cell.addView(slotView,new FrameLayout.LayoutParams(MATCH,MATCH,Gravity.CENTER));
+            if(i==2){
+                slotView.setBackground(shape(0xff12394c,0xffe9cf99));
+                slotView.setPadding(dp(2),dp(13),dp(2),dp(1));
+                TextView caption=text("DİZİLER",12,WHITE,true);
+                caption.setGravity(Gravity.CENTER);
+                caption.setSingleLine();
+                caption.setAutoSizeTextTypeUniformWithConfiguration(8,12,1,2);
+                cell.addView(caption,new FrameLayout.LayoutParams(MATCH,dp(14),Gravity.TOP));
+            }
             cell.addOnLayoutChangeListener((view,left,top,right,bottom,oldLeft,oldTop,oldRight,oldBottom)->{
-                int width=Math.min(right-left,dp(compact?68:108));
+                int width=Math.min(right-left,Math.round((bottom-top)*(index==2?1f:(float)slotView.getDrawable().getIntrinsicWidth()/Math.max(1,slotView.getDrawable().getIntrinsicHeight()))));
                 if(width>0&&slotView.getLayoutParams().width!=width){
                     slotView.getLayoutParams().width=width;
                     slotView.requestLayout();
@@ -1604,12 +1950,17 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         LinearLayout content=compact?column():row();content.setGravity(Gravity.TOP);
         body.addView(content,new LinearLayout.LayoutParams(MATCH,0,1));
         LinearLayout rail=compact?row():column();
+        TextView picker=text("Kategoriler ▾",13,AMBER,true);
         if(compact){
-            HorizontalScrollView scroll=new HorizontalScrollView(this);scroll.addView(rail);
-            content.addView(scroll,new LinearLayout.LayoutParams(MATCH,dp(40)));
+            LinearLayout strip=row();
+            picker.setGravity(Gravity.CENTER);
+            picker.setBackground(shape(0xff192d43,AMBER));
+            strip.addView(picker,new LinearLayout.LayoutParams(dp(102),MATCH));
+            strip.addView(rail,new LinearLayout.LayoutParams(0,MATCH,1));
+            content.addView(strip,new LinearLayout.LayoutParams(MATCH,dp(46)));
         }else{
             ScrollView scroll=new ScrollView(this);scroll.addView(rail);
-            content.addView(scroll,new LinearLayout.LayoutParams(dp(188),MATCH));
+            content.addView(scroll,new LinearLayout.LayoutParams(dp(phoneMode()?178:188),MATCH));
         }
         List<BrowseCategory> categories=browseCategories(kind);
         List<View> categoryButtons=new ArrayList<>();
@@ -1647,12 +1998,23 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
                 caption.setLayoutParams(new LinearLayout.LayoutParams(0,WRAP,1));
                 caption.setTextColor(WHITE);
                 caption.setTextSize(12);
-                badge.setLayoutParams(new LinearLayout.LayoutParams(dp(rectangular?60:30),MATCH));
+                if(phoneMode()){
+                    caption.setSingleLine(false);
+                    caption.setMaxLines(2);
+                    caption.setAutoSizeTextTypeUniformWithConfiguration(9,12,1,2);
+                }
+                badge.setLayoutParams(new LinearLayout.LayoutParams(dp(rectangular?(phoneMode()?39:60):30),MATCH));
                 categoryRow.setPadding(dp(3),dp(3),dp(6),dp(3));
                 int fill=categoryArtworkColor(badge);
                 drawableFilmFocus(categoryRow,fill,false);
             }else{
-                badge.setLayoutParams(new LinearLayout.LayoutParams(dp(34),dp(34)));
+                badge.setLayoutParams(new LinearLayout.LayoutParams(dp(30),dp(30)));
+                TextView caption=(TextView)categoryRow.getChildAt(1);
+                caption.setLayoutParams(new LinearLayout.LayoutParams(0,WRAP,1));
+                caption.setSingleLine(false);
+                caption.setMaxLines(2);
+                caption.setAutoSizeTextTypeUniformWithConfiguration(9,14,1,2);
+                categoryRow.setPadding(dp(3),0,dp(3),0);
             }
             badge.setScaleType(ImageView.ScaleType.FIT_CENTER);
 
@@ -1661,9 +2023,9 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
             count.setPadding(dp(5),dp(2),dp(5),dp(2));count.setBackground(shape(0xff101b2b,0xff87accb));
             LinearLayout.LayoutParams countSlot=new LinearLayout.LayoutParams(WRAP,WRAP);countSlot.leftMargin=dp(5);
             categoryRow.addView(count,countSlot);
-            LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(compact?WRAP:MATCH,dp(compact?38:41));
-            if(compact)slot.rightMargin=dp(6);else slot.bottomMargin=dp(2);
-            rail.addView(entry,slot);
+            LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(MATCH,dp(compact?46:41));
+            if(!compact)slot.bottomMargin=dp(2);
+            if(!compact||i==genre)rail.addView(entry,slot);
             entry.setId(View.generateViewId());categoryButtons.add(entry);
             if(!compact)entry.setOnKeyListener((view,key,event)->{
                 if(key!=android.view.KeyEvent.KEYCODE_DPAD_RIGHT)return false;
@@ -1673,6 +2035,20 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
                 return true;
             });
             if(i==genre)currentCategory=entry;
+        }
+        if(compact){
+            String[] choices=new String[categories.size()];
+            for(int i=0;i<choices.length;i++){
+                BrowseCategory g=categories.get(i);
+                choices[i]=g.name()+"  ("+g.values().size()+")";
+            }
+            picker.setOnClickListener(v->new AlertDialog.Builder(this).setTitle(heading+" · Kategoriler")
+                .setSingleChoiceItems(choices,activeGenre,(dialog,index)->{
+                    dialog.dismiss();
+                    if(index!=activeGenre)categoryButtons.get(index).performClick();
+                }).setNegativeButton("Kapat",null).show());
+            View selected=categoryButtons.get(activeGenre);
+            selected.setOnClickListener(v->picker.performClick());
         }
         LinearLayout main=column();
         LinearLayout.LayoutParams mainSlot=compact?new LinearLayout.LayoutParams(MATCH,0,1):new LinearLayout.LayoutParams(0,MATCH,1);
@@ -1689,14 +2065,15 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         int availableHeight=getResources().getConfiguration().screenHeightDp;
         int heroHeight=compact?Math.min(kind==0?350:290,availableHeight/2)
             :Math.min(kind==0?295:235,availableHeight*(kind==0?3:2)/4);
-        if(kind==0&&phoneMode())heroHeight=Math.min(152,Math.max(80,(availableHeight-126)/2));
+        if(kind==0&&phoneMode())heroHeight=compact?Math.min(295,availableHeight/2):Math.min(152,Math.max(80,(availableHeight-126)/2));
+        if(phoneMode())heroHeight=Math.max(110,Math.min(heroHeight,availableHeight-(compact?205:165)));
         main.addView(hero,new LinearLayout.LayoutParams(MATCH,dp(heroHeight)));
         FrameLayout artworkBox=new FrameLayout(this);
         artworkBox.setBackground(shape(catalogColor(1,FILM_PANEL),0));artworkBox.setClipToOutline(true);
         if(kind==0){
             int screenWidth=getResources().getConfiguration().screenWidthDp;
             int widthBudget=compact?screenWidth-40:Math.max(120,screenWidth-405);
-            int heightBudget=compact?heroHeight*3/5:heroHeight;
+            int heightBudget=compact?Math.max(52,heroHeight-152):heroHeight;
             int previewHeight=Math.min(heightBudget,widthBudget*9/16);
             hero.addView(artworkBox,new LinearLayout.LayoutParams(dp(previewHeight*16/9),dp(previewHeight)));
         }else{
@@ -1714,7 +2091,11 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         if(kind==0)artworkBox.addView(status,new FrameLayout.LayoutParams(MATCH,MATCH));
         LinearLayout details=column();
         details.setPadding(dp(compact?0:12),dp(compact?4:0),0,0);
-        hero.addView(details,compact?new LinearLayout.LayoutParams(MATCH,WRAP):new LinearLayout.LayoutParams(0,MATCH,kind==0?1:2));
+        if(phoneMode()){
+            ScrollView phoneDetails=new ScrollView(this);
+            phoneDetails.addView(details);
+            hero.addView(phoneDetails,compact?new LinearLayout.LayoutParams(MATCH,0,1):new LinearLayout.LayoutParams(0,MATCH,kind==0?1:2));
+        }else hero.addView(details,compact?new LinearLayout.LayoutParams(MATCH,WRAP):new LinearLayout.LayoutParams(0,MATCH,kind==0?1:2));
         TextView name=text("",compact?18:26,WHITE,true);
         name.setMaxLines(2);name.setEllipsize(android.text.TextUtils.TruncateAt.END);details.addView(name);
         TextView facts=text("",13,secondaryInk(),true);facts.setMaxLines(2);
@@ -1724,10 +2105,10 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         LinearLayout information=column();
         TextView[] filmFields=kind==1?addFilmFields(information):null;
         TextView summary=text("",13,WHITE,false);
-        if(compact){summary.setMaxLines(3);summary.setEllipsize(android.text.TextUtils.TruncateAt.END);}
+        if(compact&&!phoneMode()){summary.setMaxLines(3);summary.setEllipsize(android.text.TextUtils.TruncateAt.END);}
         information.addView(summary);
         descriptionScroll.addView(information);
-        details.addView(descriptionScroll,compact?new LinearLayout.LayoutParams(MATCH,WRAP):new LinearLayout.LayoutParams(MATCH,0,1));
+        details.addView(descriptionScroll,compact||phoneMode()?new LinearLayout.LayoutParams(MATCH,WRAP):new LinearLayout.LayoutParams(MATCH,0,1));
 
         Library.Item[] current={null};
         String[] trailer={""};
@@ -1767,7 +2148,7 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
                     }
                 }
             });
-            details.addView(favourite,new LinearLayout.LayoutParams(MATCH,WRAP));
+            details.addView(favourite,new LinearLayout.LayoutParams(MATCH,compact?dp(44):WRAP));
         }else{
             LinearLayout actions=row();details.addView(actions);
             actions.addView(button(kind==1?"Filmi Oynat":"Sezonlar ve Bölümler",true,playFeatured),
@@ -1785,6 +2166,12 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
                 }
             });
             favourite.setTag("catalogue-favourite");
+        }
+        if(phoneMode()){
+            details.removeView(descriptionScroll);
+            details.addView(descriptionScroll);
+            name.setTextSize(16);
+            name.setMaxLines(Integer.MAX_VALUE);
         }
         gap(main,7);
         GridView grid=new GridView(this);
@@ -1811,7 +2198,8 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
             }
             if(currentCategory!=null)grid.setNextFocusLeftId(currentCategory.getId());
         }
-        grid.setNumColumns(compact?2:5);
+        int widthDp=getResources().getConfiguration().screenWidthDp;
+        grid.setNumColumns(compact?Math.max(2,widthDp/155):Math.max(3,Math.min(7,(widthDp-180)/145)));
         grid.setHorizontalSpacing(dp(6));grid.setVerticalSpacing(dp(6));
         int focusColor=catalogColor(2,FILM_GOLD);
         if(phoneMode())grid.setSelector(shape((focusColor&0x00ffffff)|0x19000000,focusColor));
@@ -1905,7 +2293,7 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
             }
             if(kind==0){
                 selectedLiveChannel=item;updateLiveProgramme.run();
-                stopLivePreview();status.setVisibility(View.VISIBLE);status.setText("Önizleme açılıyor…");
+                stopLivePreview();status.setOnClickListener(null);status.setClickable(false);status.setVisibility(View.VISIBLE);status.setText("Önizleme açılıyor…");
                 pendingLivePreview=()->{pendingLivePreview=null;startLivePreview(artworkBox,status,item);};
                 timer.postDelayed(pendingLivePreview,400);
             }else{
@@ -1986,8 +2374,8 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         if(kind!=0)groups.add(new BrowseCategory("Son Eklenenler",R.drawable.film_clapper,
             values.subList(0,Math.min(100,values.size()))));
         Set<String> saved=favourites(kind);
-        groups.add(new BrowseCategory("Favoriler",R.drawable.tile_favorites,values.stream()
-            .filter(item->saved.contains(favouriteId(kind,item))).collect(java.util.stream.Collectors.toList())));
+        groups.add(new BrowseCategory("Favoriler",R.drawable.tile_favorites,SalonPreferences.order(values.stream()
+            .filter(item->saved.contains(favouriteId(kind,item))).collect(java.util.stream.Collectors.toList()),SalonOptions.option(preferences,"favOrder",0,4),Library.Item::title)));
         if(kind==0){
             groups.add(new BrowseCategory("Son İzlenenler",R.drawable.tile_recent,new ArrayList<>(recentLive)));
             for(String category:LIVE_GROUPS){
@@ -2155,6 +2543,25 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         try{startActivity(new Intent(Intent.ACTION_VIEW,link));}
         catch(ActivityNotFoundException error){dashboardUnavailable("YouTube","Bu cihazda YouTube veya tarayıcı bulunamadı.");}
     }
+    private void transferPosition(Library.Item item){
+        if(source==null||item.url().isEmpty())return;
+        String key=positionKey(item);
+        long seconds=preferences.getLong(key,0L)/1000;
+        String prefix=String.format(java.util.Locale.ROOT,"%05d",Math.floorMod(key.hashCode(),100000));
+        EditText input=new EditText(this);input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        input.setHint("Diğer cihazdaki kod");
+        new AlertDialog.Builder(this).setTitle(item.title()).setView(input)
+            .setMessage((seconds>0?"Devam kodu  "+prefix+seconds+"\n":"")+"Aynı hesapta aynı film veya bölüm için kodu girin.")
+            .setPositiveButton("Devam et",(d,w)->{
+                String code=input.getText().toString().trim();
+                if(!code.matches("[0-9]{6,10}")||!code.startsWith(prefix)||Long.parseLong(code.substring(5))==0){
+                    Toast.makeText(this,"Kod bu içerikle eşleşmiyor",Toast.LENGTH_LONG).show();return;
+                }
+                long pos=Long.parseLong(code.substring(5))*1000;
+                Runnable resumeHere=()->{preferences.edit().putLong(key,pos).apply();play(item);};
+                if(item.adult())pinGate(resumeHere);else resumeHere.run();
+            }).setNegativeButton("Kapat",null).show();
+    }
     private void showFilmDetail(Library.Item item){
         filmDetailItem=item;
         startPage("Film Detayı",false);filmHeader(compactFilms(),1);duringBack=()->filmBrowser(true);
@@ -2165,8 +2572,11 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         TextView plot=text("",15,WHITE,false);body.addView(plot);
         View watch=button("▶  Oynat",true,()->play(item));body.addView(watch);watch.requestFocus();
         addFavouriteAction(1,item);
+        body.addView(button("Cihazlar arası devam kodu",false,()->transferPosition(item)));
         String[] trailer={""};
         body.addView(button("YouTube’da Fragman",false,()->openTrailer(item,trailer[0])));
+        List<Library.Item> related=items(1).stream().filter(f->!f.adult()&&!f.url().equals(item.url())&&java.util.Objects.equals(item.group(),f.group())).limit(8).collect(java.util.stream.Collectors.toList());
+        if(!related.isEmpty())shelf("Aynı kategoriden",related,false);
         fetchMediaPreview(item,info->{
             if(!plot.isAttachedToWindow())return;
             plot.setText(info.summary());trailer[0]=info.trailer();
@@ -2180,6 +2590,7 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
             int kind=screen.equals("Canlı TV")?0:screen.equals("Filmler")?1:2;
             browseMedia(kind,false);
         }
+        else if(body!=null&&"settingsGrid".equals(body.getTag()))settings();
         else if(screen.equals("Film Detayı")&&filmDetailItem!=null)showFilmDetail(filmDetailItem);
         else if(screen.equals("Anasayfa"))home();
     }
@@ -2194,15 +2605,272 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
             shelf("",values.subList(offset,Math.min(offset+8,values.size())),false);
         if(values.size()>96)body.addView(button("Sonraki 96",false,()->listPage(screen,values.subList(96,values.size()))));
     }
+    private final List<Library.Item> personal=new ArrayList<>();
+    private boolean continuous;
+    private Runnable wake;
+    private Dialog limited;
+    private void tip(String msg){Toast.makeText(this,msg,Toast.LENGTH_LONG).show();}
+    private String viewer(){return preferences.getString("viewer","");}
+    String viewerPrefix(){return viewer().isEmpty()?"":"viewer"+viewer()+".";}
+    private String rankKey(Library.Item ch){
+        return historyKey()+".hour"+SalonRules.period(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))+"."+liveHistoryId(ch);
+    }
+    private void pickItem(String title,List<Library.Item> list,Consumer<Library.Item> select){
+        if(list.isEmpty()){tip("Uygun içerik yok");return;}
+        String[] labels=new String[list.size()];
+        for(int i=0;i<list.size();i++)labels[i]=list.get(i).title();
+        new AlertDialog.Builder(this).setTitle(title).setItems(labels,(d,i)->select.accept(list.get(i))).setNegativeButton("Kapat",null).show();
+    }
+    private List<Library.Item> publicChannels(){
+        var list=new ArrayList<Library.Item>();
+        for(var ch:items(0))if(!ch.adult()&&!ch.url().isBlank())list.add(ch);
+        return list;
+    }
+    private void byHour(){
+        var channels=publicChannels();
+        var scores=new HashMap<Library.Item,Integer>();
+        for(var ch:channels)scores.put(ch,preferences.getInt(rankKey(ch),0));
+        channels.removeIf(ch->scores.get(ch)==0);
+        channels.sort((x,y)->Integer.compare(scores.get(y),scores.get(x)));
+        if(channels.isEmpty()){tip("Bu saat diliminde kanal izledikçe listen oluşacak.");return;}
+        pickItem("Bu saatlerde izlediklerin",channels,this::open);
+    }
+    private void lastLive(){
+        for(var ch:recentLive)if(!ch.equals(playing)&&!ch.adult()){open(ch);return;}
+        tip("Önceki kanal yok");
+    }
+    private void salonVoice(String words){
+        String q=words.trim().toLowerCase(new Locale("tr","TR"));
+        switch(q){
+            case "canlı tv","canlı yayın"->live();
+            case "filmler","filmleri aç"->catalog(1);
+            case "diziler","dizileri aç"->catalog(2);
+            case "önceki kanal","son kanal"->lastLive();
+            case "maç merkezi","skorlar"->matchCenter();
+            case "ayarlar"->settings();
+            default->{
+                String name=q.replaceFirst("^aç ","").replaceFirst(" aç$","");
+                for(var ch:publicChannels())if(SalonRules.base(ch.title()).equalsIgnoreCase(name)){open(ch);return;}
+                findTitles(name);
+            }
+        }
+    }
+    private void viewers(){
+        new AlertDialog.Builder(this).setTitle("Aile · geçmiş ve favoriler")
+          .setItems(new String[]{"Ana profil","Profil 2","Profil 3","Profil 4"},(d,i)->{
+            String id=i==0?"":String.valueOf(i+1);
+            if(id.equals(viewer()))return;
+            release();resetSession();
+            preferences.edit().putString("viewer",id).apply();
+            recent.clear();recentLive.clear();selectedLiveChannel=null;
+            restoreRecent();restoreRecentLive();home();
+          }).show();
+    }
+    private void resetSession(){
+        continuous=false;personal.clear();
+        if(wake!=null)timer.removeCallbacks(wake);wake=null;
+    }
+    private void alarm(){
+        if(wake!=null){timer.removeCallbacks(wake);wake=null;tip("Zamanlama iptal edildi");return;}
+        pickItem("Salon açıkken başlayacak kanal",publicChannels(),ch->{
+            Calendar now=Calendar.getInstance();
+            new TimePickerDialog(this,(v,h,m)->{
+                Calendar at=Calendar.getInstance();
+                at.set(Calendar.HOUR_OF_DAY,h);at.set(Calendar.MINUTE,m);at.set(Calendar.SECOND,0);at.set(Calendar.MILLISECOND,0);
+                if(at.getTimeInMillis()<=System.currentTimeMillis())at.add(Calendar.DATE,1);
+                wake=()->{
+                    wake=null;
+                    if(foreground&&hasWindowFocus()&&limited==null&&items(0).contains(ch))open(ch);
+                };
+                timer.postDelayed(wake,Math.max(1,at.getTimeInMillis()-System.currentTimeMillis()));
+                tip(String.format(Locale.ROOT,"%02d:%02d · Salon ön planda kalmalı",h,m));
+            },now.get(Calendar.HOUR_OF_DAY),now.get(Calendar.MINUTE),true).show();
+        });
+    }
+    private void queueMenu(){
+        var menu=new LinkedHashMap<String,Runnable>();
+        menu.put("Film ekle",()->{
+            var films=new ArrayList<Library.Item>();
+            for(var film:items(1))if(!film.adult()&&!film.url().isBlank())films.add(film);
+            pickItem("Film seç",films,x->{if(!personal.contains(x))personal.add(x);queueMenu();});
+        });
+        if(playing!=null&&playing.kind()!=0&&!playing.adult())menu.put("Oynayan film veya bölümü ekle",()->{if(!personal.contains(playing))personal.add(playing);queueMenu();});
+        if(!personal.isEmpty()){
+            menu.put("Sırayla oynat",()->{continuous=true;open(personal.get(0));});
+            menu.put("Listeden çıkar",()->pickItem("Çıkar",personal,x->{continuous=false;personal.remove(x);queueMenu();}));
+            menu.put("Sırayı temizle",()->{continuous=false;personal.clear();});
+        }
+        options("Kişisel TV · bu oturum · "+personal.size(),menu);
+    }
+    private void options(String title,LinkedHashMap<String,Runnable> menu){
+        var actions=new ArrayList<>(menu.values());
+        new AlertDialog.Builder(this).setTitle(title).setItems(menu.keySet().toArray(new String[0]),(d,i)->actions.get(i).run())
+          .setNegativeButton("Kapat",null).show();
+    }
+    private void matchCenter(){
+        LinearLayout box=column();box.setPadding(dp(16),dp(8),dp(16),dp(8));
+        box.setBackgroundColor(0xff081727);
+        var scores=text("Skorlar yükleniyor…",17,WHITE,true);
+        box.addView(scores);
+        ScrollView scroll=new ScrollView(this);scroll.addView(box);
+        var dlg=new AlertDialog.Builder(this).setTitle("Maç Merkezi").setView(scroll).setPositiveButton("Takımlar ve uyarılar",(d,i)->clubs())
+          .setNegativeButton("Kapat",null).show();
+        Runnable refresh=new Runnable(){public void run(){
+            if(!dlg.isShowing()||isDestroyed())return;
+            if(foreground)dashboardFeeds.execute(()->{
+                String result=SalonDashboardFeed.combinedScores(preferences.getString("teams",""),event->timer.post(()->{
+                    if(foreground&&preferences.getBoolean("goalAlerts",false))tip(event);
+                }));
+                timer.post(()->{if(dlg.isShowing())scores.setText("CANLI\n"+result.replace("\n","\n\nBİTTİ\n").replace(" • ","\n"));});
+            });
+            timer.postDelayed(this,31000);
+        }};
+        dlg.setOnDismissListener(d->timer.removeCallbacks(refresh));refresh.run();
+    }
+    private void toggleSalon(String key){
+        preferences.edit().putBoolean(key,!preferences.getBoolean(key,false)).apply();
+        if(player!=null)player.refreshLight();
+        salonHub();
+    }
+    private String enabledLabel(String key){return preferences.getBoolean(key,false)?" · Açık":" · Kapalı";}
+    void salonHub(){
+        if(source==null||limited!=null)return;
+        var m=new LinkedHashMap<String,Runnable>();
+        if(player!=null){
+            m.put("Yayın sağlığı",()->{if(player!=null)new AlertDialog.Builder(this).setTitle("Yayın sağlığı").setMessage(player.health()).setPositiveButton("Kapat",null).show();});
+            m.put("İzinli kare kaydet",()->new AlertDialog.Builder(this).setMessage("Yalnızca kayıt iznin olan görüntüyü galeriye kaydet.").setPositiveButton("Kaydet",(d,i)->{if(player!=null)player.snapshot();}).setNegativeButton("Vazgeç",null).show());
+            if(playing.kind()!=0)m.put("Sinema modunu değiştir",player::cinema);
+        }
+        m.put("ZORLU Zap · sıradaki",this::zap);
+        m.put("Önceki kanal",this::lastLive);
+        m.put("Bu saatlerde",this::byHour);
+        m.put("Maç Merkezi",this::matchCenter);
+        m.put("Stadyum"+enabledLabel("stadium"),()->{
+            boolean on=!preferences.getBoolean("stadium",false);
+            preferences.edit().putBoolean("stadium",on).apply();
+            if(player!=null)stadiumPanel();
+            tip(on?"Canlı oynatıcıda skorlar açık":"Stadyum kapalı");
+        });
+        m.put("Kişisel TV",this::queueMenu);
+        m.put(wake==null?"Kanalı zamanla":"Zamanlamayı iptal et",this::alarm);
+        m.put("Ekran ışığı"+enabledLabel("glow"),()->toggleSalon("glow"));
+        m.put("Reklamda sesi kıs · EPG"+enabledLabel("adQuiet"),()->toggleSalon("adQuiet"));
+        m.put("ZORLU Kumanda",()->remote.open(phoneMode()));
+        m.put("Aile profilleri",this::viewers);
+        m.put("Misafir · PIN",()->pinGate(()->restricted(false)));
+        m.put("Çocuk · PIN",()->pinGate(()->restricted(true)));
+        options("Salon 5 · "+(viewer().isEmpty()?"Ana profil":"Profil "+viewer()),m);
+    }
+    private FrameLayout zapFrame,limitedFrame;
+    private Runnable reloadLimited;
+    private void zap(){
+        var list=publicChannels();
+        if(list.isEmpty()){tip("Kanal yok");return;}
+        int[] at={SalonRules.step(list.indexOf(playing!=null?playing:selectedLiveChannel),1,list.size())};
+        stopLivePreview();
+        LinearLayout box=column();box.setBackgroundColor(0xff091624);
+        var label=text("",17,WHITE,true);box.addView(label);
+        FrameLayout preview=new FrameLayout(this);zapFrame=preview;
+        box.addView(preview,MATCH,Math.min(dp(190),getResources().getDisplayMetrics().heightPixels/3));
+        Runnable render=()->{
+            if(zapFrame!=preview||!preview.isAttachedToWindow())return;
+            stopLivePreview();preview.removeAllViews();
+            var ch=list.get(at[0]);label.setText(ch.title());
+            var msg=text("Önizleme…",15,WHITE,true);preview.addView(msg);
+            startLivePreview(preview,msg,ch);
+        };
+        var dlg=new AlertDialog.Builder(this).setView(box).setNegativeButton("Önceki",null).setNeutralButton("Sonraki",null)
+            .setPositiveButton("İzle",(d,i)->{var ch=list.get(at[0]);if(items(0).contains(ch))open(ch);}).show();
+        dlg.getButton(-2).setOnClickListener(v->{at[0]=SalonRules.step(at[0],-1,list.size());render.run();});
+        dlg.getButton(-3).setOnClickListener(v->{at[0]=SalonRules.step(at[0],1,list.size());render.run();});
+        dlg.setOnDismissListener(d->{if(zapFrame==preview){stopLivePreview();zapFrame=null;}});
+        preview.post(render);
+    }
+    private void restricted(boolean kids){
+        if(limited!=null)return;
+        preferences.edit().putInt("limitedMode",kids?2:1).apply();
+        remote.close();release();resetSession();stopLivePreview();
+        timer.removeCallbacks(reminderCheck);
+        if(reminderAlert!=null)reminderAlert.dismiss();
+        Dialog dlg=new Dialog(this,android.R.style.Theme_Material_NoActionBar_Fullscreen);
+        limited=dlg;dlg.setCancelable(false);
+        LinearLayout box=column();box.setBackgroundColor(0xff061324);
+        box.addView(button((kids?"Çocuk":"Misafir")+" · PIN ile çık",false,()->pinGate(()->{
+            preferences.edit().remove("limitedMode").apply();
+            stopLivePreview();limited=null;limitedFrame=null;reloadLimited=null;
+            dlg.dismiss();home();timer.post(reminderCheck);
+        })),MATCH,dp(52));
+        FrameLayout frame=new FrameLayout(this);limitedFrame=frame;
+        box.addView(frame,new LinearLayout.LayoutParams(MATCH,0,3));
+        ListView rows=new ListView(this);box.addView(rows,new LinearLayout.LayoutParams(MATCH,0,2));
+        reloadLimited=()->{
+            var channels=publicChannels();
+            if(kids)channels.removeIf(x->!"Çocuk".equals(channelGroup(x)));
+            var labels=new ArrayList<String>();
+            for(var ch:channels)labels.add(ch.title());
+            if(labels.isEmpty())labels.add("Uygun kanal yok");
+            rows.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_list_item_1,labels){
+                public View getView(int i,View old,ViewGroup parent){
+                    var t=(TextView)super.getView(i,old,parent);t.setTextColor(WHITE);t.setTextSize(kids?23:18);
+                    t.setMinHeight(dp(kids?70:52));return t;
+                }
+            });
+            rows.setOnItemClickListener((p,v,i,id)->{
+                if(i>=channels.size())return;
+                stopLivePreview();frame.removeAllViews();
+                var msg=text("Yükleniyor…",16,WHITE,true);frame.addView(msg);
+                startLivePreview(frame,msg,channels.get(i));
+            });
+        };
+        dlg.setContentView(box);dlg.show();reloadLimited.run();
+    }
+    private void stadiumPanel(){
+        if(overlay!=null){
+            overlay.reset();
+            if(overlay.getParent() instanceof ViewGroup group)group.removeView(overlay);
+            overlay=null;
+        }
+        boolean stadium=player!=null&&playing!=null&&playing.kind()==0&&preferences.getBoolean("stadium",false);
+        if(!stadium&&!scoresEnabled())return;
+        int size=stadium?2:SalonOptions.option(preferences,"scoreSize",1,3);
+        LinearLayout panel=scorePanel();
+        if(stadium){
+            panel.setBackground(shape(0xff062b26,0xffffc84a));
+            String raw=SalonDashboardFeed.cachedScores;
+            var summary=text("STADYUM",12,WHITE,true);
+            panel.addView(summary,0);
+            refreshDashboardFeed(summary,()->SalonDashboardFeed.cachedScores,"",30000,s->{
+                if(s==null||s.isBlank())return;
+                int goals=0,count=0;
+                var matches=java.util.regex.Pattern.compile("(\\d+)–(\\d+)").matcher(s.split("\n",2)[0]);
+                while(matches.find()){count++;goals+=Integer.parseInt(matches.group(1))+Integer.parseInt(matches.group(2));}
+                summary.setText(count>0?"Listede "+count+" canlı maç  ·  "+goals+" gol":"STADYUM");
+            });
+        }
+        overlay=new ScoreOverlay(this,preferences,panel,dp(238+size*48),dp(44+size*5+(stadium?20:0)),player!=null);
+        addContentView(overlay,new FrameLayout.LayoutParams(MATCH,MATCH));
+    }
     private void search(){
         startPage("Ara",true);
+        body.addView(button("Salon 5",false,this::salonHub));
         EditText query=field(body,"Kanal, film veya dizi ara","İçerik adı",1);
-        body.addView(button("Ara",true,()->{
-            String value=query.getText().toString().trim().toLowerCase(Locale.forLanguageTag("tr"));
-            if(value.isEmpty())return;
-            listPage("Arama Sonuçları",data.items().stream().filter(i->!i.adult()&&i.title().toLowerCase(Locale.forLanguageTag("tr")).contains(value)).collect(java.util.stream.Collectors.toList()));
+        body.addView(button("Ara",true,()->findTitles(query.getText().toString())));
+        body.addView(button("Sesli ara",false,()->{
+            try{
+                Intent speech=new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                speech.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,"tr-TR");
+                speech.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                startActivityForResult(speech,1047);
+            }catch(ActivityNotFoundException|SecurityException e){
+                Toast.makeText(this,"Ses tanıma kullanılamıyor. Yazarak arayabilirsiniz.",Toast.LENGTH_LONG).show();
+            }
         }));
         query.requestFocus();
+    }
+    private void findTitles(String query){
+        String value=SalonPreferences.folded(query);
+        if(value.isEmpty())return;
+        listPage("Arama Sonuçları",data.items().stream().filter(i->!i.adult()&&SalonPreferences.folded(i.title()).contains(value)).collect(java.util.stream.Collectors.toList()));
     }
     private void refreshGuide(){
         if(guideLoading||source==null)return;
@@ -2386,12 +3054,25 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         return entry;
     }
     private void startLivePreview(FrameLayout frame,TextView message,Library.Item channel){
-        if(isFinishing()||isDestroyed()||!foreground||!frame.isAttachedToWindow()||player!=null
-            ||(!screen.equals("Canlı TV")&&!screen.equals("Yayın Rehberi")))return;
+        startLivePreview(frame,message,channel,new PlaybackAttempts());
+    }
+    private void startLivePreview(FrameLayout frame,TextView message,Library.Item channel,PlaybackAttempts retries){
+        if(isFinishing()||isDestroyed()||!foreground||!frame.isAttachedToWindow())return;
+        if(frame!=zapFrame&&frame!=limitedFrame&&(limited!=null||zapFrame!=null||player!=null||(!screen.equals("Canlı TV")&&!screen.equals("Yayın Rehberi"))))return;
+        livePreviewMessage=message;
+        message.setOnClickListener(null);
+        message.setClickable(false);
+        message.setVisibility(View.VISIBLE);
+        if(!retries.begin(android.os.SystemClock.elapsedRealtime())){
+            message.setText(tr("Yayın bulunmadı")+" · "+tr("Yeniden Dene"));
+            message.setOnClickListener(v->startLivePreview(frame,message,channel));
+            return;
+        }
+        message.setText(retries.label()+" · "+tr("Önizleme açılıyor…"));
         try{
             int decoder=SalonOptions.decoder(preferences);
             ExoPlayer preview=new ExoPlayer.Builder(this,SalonOptions.renderers(this,decoder))
-                .setLoadControl(SalonOptions.loadControl(SalonOptions.buffer(preferences)))
+                .setLoadControl(SalonOptions.loadControl(lightMode()?Math.min(1,SalonOptions.buffer(preferences)):SalonOptions.buffer(preferences)))
                 .setMediaSourceFactory(PlaylistOptions.mediaFactory(this,source))
                 .setTrackSelector(SalonOptions.trackSelector(this,decoder,true)).build();
             livePreviewPlayer=preview;
@@ -2400,17 +3081,22 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
             frame.addView(livePreviewView,0,new FrameLayout.LayoutParams(MATCH,MATCH));
             Runnable failed=()->{
                 if(preview!=livePreviewPlayer)return;
-                stopLivePreview();
-                message.setText("Önizleme açılamadı");
-                message.setVisibility(View.VISIBLE);
+                retryLivePreview(frame,message,channel,retries);
             };
             preview.addListener(new Player.Listener(){
                 @Override public void onRenderedFirstFrame(){
                     if(preview!=livePreviewPlayer)return;
                     timer.removeCallbacks(failed);
+                    retries.ready(android.os.SystemClock.elapsedRealtime());
                     message.setVisibility(View.GONE);
                 }
-                @Override public void onPlayerError(PlaybackException error){timer.post(failed);}
+                @Override public void onPlayerError(PlaybackException error){
+                    if(preview!=livePreviewPlayer)return;
+                    String cause=error.getCause() instanceof androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException response
+                        ?"HTTP "+response.responseCode:error.getErrorCodeName();
+                    android.util.Log.w("SalonPlayback","Preview "+retries.label()+" "+cause);
+                    timer.post(failed);
+                }
                 @Override public void onPlaybackStateChanged(int state){
                     if(state==Player.STATE_ENDED)timer.post(failed);
                 }
@@ -2418,13 +3104,26 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
             livePreviewTimeout=failed;
             timer.postDelayed(failed,12000+SalonOptions.vlcCache(SalonOptions.buffer(preferences),true));
             preview.setMediaItem(MediaItem.fromUri(channel.url()));
-            preview.setVolume(1f);
+            preview.setVolume(frame==zapFrame?0f:1f);
             preview.prepare();preview.play();
         }catch(RuntimeException|LinkageError error){
-            stopLivePreview();message.setText("Önizleme kullanılamıyor");message.setVisibility(View.VISIBLE);
+            retryLivePreview(frame,message,channel,retries);
         }
     }
+    private void retryLivePreview(FrameLayout frame,TextView message,Library.Item channel,PlaybackAttempts retries){
+        stopLivePreview();
+        pendingLivePreview=()->{
+            pendingLivePreview=null;
+            startLivePreview(frame,message,channel,retries);
+        };
+        timer.postDelayed(pendingLivePreview,retries.delayAfterFailure(android.os.SystemClock.elapsedRealtime()));
+    }
     private void stopLivePreview(){
+        if(livePreviewMessage!=null){
+            livePreviewMessage.setOnClickListener(null);
+            livePreviewMessage.setClickable(false);
+            livePreviewMessage=null;
+        }
         if(pendingLivePreview!=null){timer.removeCallbacks(pendingLivePreview);pendingLivePreview=null;}
         if(livePreviewTimeout!=null){timer.removeCallbacks(livePreviewTimeout);livePreviewTimeout=null;}
         var preview=livePreviewPlayer;livePreviewPlayer=null;
@@ -2481,7 +3180,7 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
     }
     private void checkProgrammeReminders(){
         timer.removeCallbacks(reminderCheck);
-        if(!foreground||source==null||isFinishing()||isDestroyed()||reminderAlert!=null)return;
+        if(limited!=null||!foreground||source==null||isFinishing()||isDestroyed()||reminderAlert!=null)return;
         long now=System.currentTimeMillis();
         List<ProgrammeReminder> list=programmeReminders();
         boolean expired=list.removeIf(item->item.startsAt()<=now);
@@ -2696,17 +3395,31 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         List<Library.Item> episodes=seasons.getOrDefault(selected,Collections.emptyList());
         browsePlaybackQueue=seasons.values().stream().flatMap(List::stream).collect(java.util.stream.Collectors.toList());
         returnToEpisodes=()->episodePage(item,seasons,selected);
-        if(!episodes.isEmpty())hero(item,"Bölümü Aç",()->open(episodes.get(0)));
+        String seriesKey="episodes:"+historyKey()+"."+UUID.nameUUIDFromBytes((item.group()+"\n"+item.title()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        int total=browsePlaybackQueue.size(), previous=preferences.getInt(seriesKey,-1);
+        if(total>0&&total>previous){
+            preferences.edit().putInt(seriesKey,total).apply();
+            if(previous>=0)Toast.makeText(this,(total-previous)+" yeni bölüm eklendi",Toast.LENGTH_LONG).show();
+        }
+        if(!episodes.isEmpty()){
+            Library.Item nextEpisode=episodes.stream().filter(e->!preferences.getBoolean("seen:"+positionKey(e),false)).findFirst().orElse(null);
+            hero(item,nextEpisode==null?"Tekrar İzle":"Sıradaki Bölüm",()->open(nextEpisode==null?episodes.get(0):nextEpisode));
+        }
         else body.addView(text(title(item.title()),32,WHITE,true));
         addFavouriteAction(2,item);
+        if(!episodes.isEmpty())body.addView(button("Cihazlar arası devam kodu",false,()->
+            new AlertDialog.Builder(this).setTitle("Bölüm seç").setItems(episodes.stream().map(e->e.title()).toArray(String[]::new),
+                (d,i)->transferPosition(episodes.get(i))).show()));
         gap(body,12);LinearLayout bar=row();bar.addView(text("Sezonlar  ",20,WHITE,true));
         for(Integer season:seasons.keySet())bar.addView(button(season+". Sezon",season==selected,()->episodePage(item,seasons,season)));
         HorizontalScrollView horizontal=new HorizontalScrollView(this);horizontal.addView(bar);body.addView(horizontal);
-        shelf(selected+". Sezon Bölümleri",episodes,true);
+        long seen=episodes.stream().filter(e->preferences.getBoolean("seen:"+positionKey(e),false)).count();
+        shelf(selected+". Sezon • "+seen+"/"+episodes.size()+" izlendi",episodes,true);
     }
     private List<Library.Item> browsePlaybackQueue=Collections.emptyList();
     private Runnable returnToEpisodes;
     private void play(Library.Item item){
+        pendingLive="";
         closeMultiScreen();
         stopLivePreview();cancelMediaPreview();updateLiveProgramme=null;
         if(item.kind()==0)rememberLive(item);
@@ -2734,7 +3447,20 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
             },()->{release();guideFromHome=false;guidePage();},this::playerChannels,
             episodes==null?null:this::onBackPressed,this::poster,(view,path)->poster(view,path,3840),
             this::channelTitle,this::screenRecordingAction);
-        setContentView(player.view());
+        int pos=queue.indexOf(item);
+        if(episodes!=null&&pos>=0&&pos+1<queue.size()&&preferences.getInt("autoNext",0)==1){
+            SalonPlayback active=player;
+            active.episodeEnd=()->timer.post(()->{if(player==active&&!isFinishing())open(queue.get(pos+1));});
+        }
+        if(continuous){
+            int current=personal.indexOf(item);
+            if(current<0||current+1>=personal.size())continuous=false;
+            else{
+                var active=player;
+                active.episodeEnd=()->timer.post(()->{if(player==active&&continuous&&current+1<personal.size())open(personal.get(current+1));});
+            }
+        }
+        showContent(player.view(),true);
         if(phoneMode())applyPlaybackOrientation();
         player.start();
     }
@@ -2839,17 +3565,21 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         if(dialog.getWindow()!=null)dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         list.requestFocus();list.setSelection(Math.max(0,channels.indexOf(selected)));
     }
-    private void release(){if(player!=null){rememberPlayback();player.close();player=null;playing=null;if(phoneMode())applyDeviceOrientation();}}
+    private void release(){if(player!=null){if(foreground||isFinishing())preferences.edit().remove("activeLive").apply();rememberPlayback();player.close();player=null;playing=null;if(phoneMode())applyDeviceOrientation();}}
     private static final String[] SETTING_NAMES={"Hesap ve Kaynaklar","Canlı TV ve Rehber","Video Ayarları","Görünüm","Ebeveyn Denetimi","Sistem","Yedekle ve Geri Yükle","Uygulama Güncellemesi"};
-    private static final int[] SETTING_ART={R.drawable.settings_card_0,R.drawable.settings_card_1,
-        R.drawable.settings_card_2,R.drawable.settings_card_3,R.drawable.settings_card_4,
-        R.drawable.settings_card_5,R.drawable.settings_card_6,R.drawable.settings_card_7};
+    private static final int[] SETTING_ART={R.drawable.settings_art_0,R.drawable.settings_art_1,
+        R.drawable.settings_art_2,R.drawable.settings_art_3,R.drawable.settings_art_4,
+        R.drawable.settings_art_5,R.drawable.settings_art_6,R.drawable.settings_art_7};
+    private static final String[] SETTING_DESCRIPTIONS={"Xtream, M3U ve hesaplar",
+        "XMLTV, yayın akışı ve hatırlatıcılar","Oynatıcı, görüntü ve altyazı",
+        "Tema ve yazı boyutu","PIN ve yaş sınırı","Kayıtlar ve uygulama bilgisi",
+        "Verileri dışa ve içe aktar","Sürümü denetle ve güncelle"};
     private SalonUpdate appUpdate;
     private SalonWeatherLocation weatherLocation;
     private static final String[] THEMES={"Salon Kehribar","Gece Mavisi","Yakut Kırmızısı","Neon Mor","Zümrüt Yeşili","Okyanus Turkuazı",
-        "Kehribar / Turkuaz","Sarı / Lacivert","Turuncu / Mor","Kırmızı / Altın","Mercan / Camgöbeği","Pembe / Mavi",
+        "Premium Altın / Turkuaz","Sarı / Lacivert","Turuncu / Mor","Kırmızı / Altın","Mercan / Camgöbeği","Pembe / Mavi",
         "Fuşya / Turkuaz","Mor / Limon","Lavanta / Mint","İndigo / Pembe","Mavi / Turuncu","Camgöbeği / Mor",
-        "Turkuaz / Altın","Zümrüt / Mor","Yeşil / Mavi"};
+        "Turkuaz / Altın","Zümrüt / Mor","Yeşil / Mavi","ZULA Gece"};
     private static final int[][] THEME_COLORS={
         {BLACK,0xff29243d,0xffffc33d},{0xff0c214c,0xff1b4091,0xff59c5ff},
         {0xff330d19,0xff742039,0xffff5979},{0xff291049,0xff53258b,0xffd298ff},
@@ -2861,7 +3591,8 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         {0xff192639,0xff2b4056,0xffd3acff,0xff8affd2},{0xff151c40,0xff252f64,0xffa2a7ff,0xffff91d3},
         {0xff101e35,0xff173760,0xff73b8ff,0xffffa659},{0xff191c39,0xff2a3058,0xff50f4ff,0xffd099ff},
         {0xff102920,0xff20443b,0xff51ffd1,0xffffd55c},{0xff1b242e,0xff304456,0xff59f3ae,0xffd294ff},
-        {0xff132b32,0xff204552,0xffafff66,0xff76c1ff}
+        {0xff132b32,0xff204552,0xffafff66,0xff76c1ff},
+        {0xff070f20,0xff122039,0xff54e6af,0xffc2a4ff}
     };
     private int themeColor(int role){
         int theme=themeIndex();
@@ -2897,41 +3628,193 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         }
         return choices;
     }
+    private void releaseHistory(){
+        new AlertDialog.Builder(this).setTitle("Güncelleme geçmişi")
+            .setMessage("5.0.4\nTV kısayolları, İddaa saydamlığı ve desteklenen cihazlarda Türkçe altyazı çevirisi.\n\n5.0.2\nXtream ve M3U listelerinde adla sıralama, uzun basarak yönetim ve yayın açılışında beş deneme.\n\n5.0.1\nSon kanala dönüş, hızlı açılış ve hafif TV modu. Sistem menüsünde performans ölçümleri.\n\n5.0.0\nDikey canlı yayında kanal listesi açık kalır.\n\n4.4.16\nDikey oynatıcıda kanal listesi, yayın hatası ve kategori görünümü düzeltildi.\n\n4.4.15\nDikey kategori seçimi, ana ekran ve skor paneli düzeltmeleri.\n\n4.4.14\nÜst menü, telefon kartları ve SALON logosu yenilendi.\n\n4.4.13\nSesli açılış, SALON logosu, dikey telefon menüleri, altın odak ve taşınabilir skor kartı.\n\n4.4.12\nTelefon menüleri, turkuaz Diziler simgesi, sesli arama, favori sırası, devam etme, kişisel ana ekran, takım ve piyasa takibi, ZULA Gece teması, genişletilmiş yedek ve telefon kumandası.\n\n4.4.11\nİddaa konumu ve görünürlüğü, borsa görünürlüğü ve GitHub otomatik indirme.")
+            .setPositiveButton("GitHub geçmişi",(d,w)->{
+                try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/mustafazorlu1975-arch/ZORLUIPTV-Salon/releases")));}
+                catch(ActivityNotFoundException e){Toast.makeText(this,"Tarayıcı bulunamadı",Toast.LENGTH_SHORT).show();}
+            }).setNegativeButton("Kapat",null).show();
+    }
+    private void orderTiles(){
+        String order=preferences.getString("tileOrder","0123");
+        String[] labels={"Ekran Kaydı","Çoklu Ekran","TV Rehberi","Tekrar İzle"};
+        String[] names=new String[4];
+        for(int i=0;i<4;i++)names[i]=labels[order.charAt(i)-48];
+        new AlertDialog.Builder(this).setTitle("En başa taşınacak kartı seç")
+            .setItems(names,(d,i)->{
+                preferences.edit().putString("tileOrder",order.charAt(i)+order.substring(0,i)+order.substring(i+1)).apply();
+                orderTiles();
+            }).setPositiveButton("Bitti",null).setNeutralButton("Sıfırla",(d,w)->preferences.edit().remove("tileOrder").apply()).show();
+    }
+    private void customHome(){
+        String[] keys={"homeStats","homeTools","homeResume","tile0","tile1","tile2","tile3"};
+        boolean[] active=new boolean[keys.length];
+        for(int i=0;i<keys.length;i++)active[i]=preferences.getBoolean(keys[i],true);
+        new AlertDialog.Builder(this).setTitle("Ana ekran")
+            .setMultiChoiceItems(new String[]{"İstatistikler","Kısayollar","Kaldığın yerden devam et","Ekran Kaydı","Çoklu Ekran","TV Rehberi","Tekrar İzle"},active,(d,i,on)->active[i]=on)
+            .setPositiveButton("Kaydet",(d,w)->{
+                SharedPreferences.Editor e=preferences.edit();
+                for(int i=0;i<keys.length;i++)e.putBoolean(keys[i],active[i]);
+                e.apply();settingsDetail(3);
+            }).setNegativeButton("İptal",null).show();
+    }
+    private void clubs(){
+        LinearLayout box=column();
+        box.setPadding(dp(16),0,dp(16),0);
+        EditText names=field(box,"Takımları virgülle ayırın. Boş bırakırsanız tümü gösterilir.","Beşiktaş, Fenerbahçe",1);
+        names.setText(preferences.getString("teams",""));
+        CheckBox alerts=new CheckBox(this);
+        alerts.setText("İddaa açıkken seçtiğim takımların gollerini uygulamada göster");
+        alerts.setChecked(preferences.getBoolean("goalAlerts",false));
+        box.addView(alerts);
+        ScrollView sc=new ScrollView(this);sc.addView(box);
+        new AlertDialog.Builder(this).setTitle("Takımlarım").setView(sc).setPositiveButton("Kaydet",(d,w)->{
+            preferences.edit().putString("teams",names.getText().toString().trim()).putBoolean("goalAlerts",alerts.isChecked()).apply();
+            settingsDetail(3);
+        }).setNegativeButton("İptal",null).show();
+    }
+    private void markets(){
+        ArrayList<String> items=new ArrayList<>(Arrays.asList(SalonDashboardFeed.INDEX_LABELS));
+        items.addAll(Arrays.asList(SalonDashboardFeed.CURRENCIES));
+        Set<String> saved=preferences.getStringSet("watchMarket",Collections.emptySet());
+        boolean[] active=new boolean[items.size()];
+        for(int i=0;i<items.size();i++)active[i]=saved.contains(items.get(i));
+        new AlertDialog.Builder(this).setTitle("Borsa ve döviz • Boş seçim tümünü gösterir")
+            .setMultiChoiceItems(items.toArray(new String[0]),active,(d,i,on)->active[i]=on)
+            .setPositiveButton("Kaydet",(d,w)->{
+                Set<String> chosen=new HashSet<>();
+                for(int i=0;i<active.length;i++)if(active[i])chosen.add(items.get(i));
+                preferences.edit().putStringSet("watchMarket",chosen).apply();settingsDetail(3);
+            }).setNegativeButton("İptal",null).show();
+    }
     private void settings(){settings(0);}
     private void settings(int focus){
         startPage("Ayarlar",false);
+        if(phoneMode()){
+            if(themeIndex()==0)page.setBackgroundColor(0xff070f20);
+            body.setTag("settingsGrid");
+            android.content.res.Configuration cfg=getResources().getConfiguration();
+            int cols=(cfg.screenWidthDp>=580||(cfg.screenWidthDp>=480&&cfg.screenWidthDp>cfg.screenHeightDp))?4:cfg.screenWidthDp>=455&&cfg.screenHeightDp<500?3:2;
+            int rows=(SETTING_NAMES.length+cols-1)/cols;
+            int cellHeight=Math.max(64,Math.min(132,(cfg.screenHeightDp-74)/rows-6));
+            int cellWidth=(cfg.screenWidthDp-24)/cols-6;
+            LinearLayout bar=(LinearLayout)page.getChildAt(0);
+            bar.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(0,dp(46),1));
+            View close=button("×",false,this::home);
+            close.setContentDescription("Ayarları kapat");
+            bar.addView(close,dp(48),dp(48));
+            for(int r=0;r<rows;r++){
+                LinearLayout strip=row();
+                body.addView(strip,MATCH,dp(cellHeight+6));
+                for(int c=0;c<cols;c++){
+                    int idx=r*cols+c;
+                    LinearLayout.LayoutParams slot=new LinearLayout.LayoutParams(0,MATCH,1);
+                    slot.setMargins(dp(3),dp(3),dp(3),dp(3));
+                    if(idx>=SETTING_NAMES.length){strip.addView(new Space(this),slot);continue;}
+                    LinearLayout line=row();
+                    studioSurface(line);
+                    line.setPadding(dp(5),dp(3),dp(5),dp(3));
+                    line.setGravity(Gravity.CENTER_VERTICAL);
+                    int iconSize=dp(Math.min(46,cellWidth/4));
+                    ImageView icon=new ImageView(this);
+                    icon.setImageResource(SETTING_ART[idx]);
+                    line.addView(icon,iconSize,iconSize);
+                    LinearLayout copy=column();
+                    copy.setPadding(dp(4),0,0,0);
+                    TextView title=text(SETTING_NAMES[idx],15,WHITE,true);
+                    title.setMaxLines(3);
+                    title.setAutoSizeTextTypeUniformWithConfiguration(9,15,1,2);
+                    copy.addView(title,new LinearLayout.LayoutParams(MATCH,0,1));
+                    if(cellHeight>=100&&cellWidth>=154){
+                        TextView sub=text(SETTING_DESCRIPTIONS[idx],12,0xffaec1db,false);
+                        sub.setMaxLines(3);
+                        sub.setAutoSizeTextTypeUniformWithConfiguration(8,12,1,2);
+                        copy.addView(sub,new LinearLayout.LayoutParams(MATCH,0,1));
+                    }
+                    line.addView(copy,new LinearLayout.LayoutParams(0,MATCH,1));
+                    line.setContentDescription(SETTING_NAMES[idx]+", "+SETTING_DESCRIPTIONS[idx]);
+                    line.setOnClickListener(v->settingsDetail(idx));
+                    strip.addView(line,slot);
+                }
+            }
+            return;
+        }
         if(themeColor(0)==BLACK)page.setBackgroundColor(0xff10121a);
-        body.addView(text("Ayarlar",30,WHITE,true));
+
         gap(body,12);
         boolean wide=getResources().getConfiguration().screenWidthDp>=600;
         LinearLayout cards=null;
         for(int i=0;i<SETTING_NAMES.length;i++){
             if(!wide||i==0||i==3||i==6){cards=row();body.addView(cards);gap(body,8);}
             int index=i;
-            ImageView card=new ImageView(this);
-            card.setImageResource(SETTING_ART[i]);
+            FrameLayout card=new FrameLayout(this);
             card.setContentDescription(tr(SETTING_NAMES[i]));
-            card.setAdjustViewBounds(true);
-            card.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            card.setMaxHeight(dp(wide?Math.max(84,(getResources().getConfiguration().screenHeightDp-145)/3):190));
+            card.setBackground(shape(0xff10202c,0xff4c8494));
+            ImageView illustration=new ImageView(this);
+            illustration.setImageResource(SETTING_ART[i]);
+            illustration.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            FrameLayout.LayoutParams artSlot=new FrameLayout.LayoutParams(dp(wide?106:88),MATCH,Gravity.LEFT|Gravity.CENTER_VERTICAL);
+            artSlot.leftMargin=dp(6);
+            card.addView(illustration,artSlot);
+            LinearLayout caption=column();
+            caption.setGravity(Gravity.CENTER_VERTICAL);
+            TextView heading=text(tr(SETTING_NAMES[i]),wide?17:15,WHITE,true);
+            heading.setMaxLines(2);
+            caption.addView(heading);
+            TextView detail=text(tr(SETTING_DESCRIPTIONS[i]),wide?11:10,0xffc8dce8,false);
+            detail.setMaxLines(2);
+            caption.addView(detail);
+            FrameLayout.LayoutParams captionSlot=new FrameLayout.LayoutParams(MATCH,MATCH);
+            captionSlot.leftMargin=dp(wide?120:100);
+            captionSlot.rightMargin=dp(8);
+            card.addView(caption,captionSlot);
             card.setFocusable(true);
-            artworkFocus(card);
-            LinearLayout.LayoutParams tile=new LinearLayout.LayoutParams(0,WRAP,1);
+            card.setForeground(plaqueFocus());
+            LinearLayout.LayoutParams tile=new LinearLayout.LayoutParams(0,dp(wide?Math.max(84,(getResources().getConfiguration().screenHeightDp-145)/3):138),1);
             if(cards.getChildCount()>0)tile.leftMargin=dp(8);
             cards.addView(card,tile);
             card.setOnClickListener(v->settingsDetail(index));
             if(i==focus)card.requestFocus();
         }
     }
+    private void studioHeader(String title,Runnable close){
+        LinearLayout top=row();
+        LinearLayout names=column();
+        names.addView(text("ZORLU  /  SALON",11,themeColor(3),true));
+        names.addView(text(title,22,WHITE,true));
+        top.addView(names,new LinearLayout.LayoutParams(0,WRAP,1));
+        View x=button("×",false,close);x.setContentDescription("Kapat");
+        top.addView(x,dp(48),dp(48));body.addView(top);gap(body,12);
+    }
+    private void studioSurface(View v){
+        GradientDrawable bg=shape(themeIndex()==0?0xff122039:themeColor(1),0);
+        bg.setCornerRadius(dp(16));
+        v.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x3340bfff),bg,null));
+        v.setPadding(dp(14),dp(10),dp(14),dp(10));
+        v.setMinimumHeight(dp(54));
+        v.setFocusable(true);v.setFocusableInTouchMode(false);
+    }
     private View settingAction(String title,Runnable action){
         View entry=button(title,false,action);
         selectable(entry,themeColor(1));
-        if(phoneMode())entry.setFocusableInTouchMode(false);
+        if(phoneMode()){
+            studioSurface(entry);
+            TextView label=(TextView)entry;
+            label.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            label.setTextSize(16);
+            Drawable arrow=getDrawable(android.R.drawable.ic_media_play).mutate();
+            arrow.setTint(themeColor(3));
+            arrow.setBounds(0,0,dp(18),dp(18));
+            label.setCompoundDrawables(null,null,arrow,null);
+            label.setCompoundDrawablePadding(dp(8));
+        }
         body.addView(entry,new LinearLayout.LayoutParams(MATCH,WRAP));
         gap(body,6);
         return entry;
     }
     private static final int UPDATE_SETTINGS=7, CLOCK_SETTINGS=8;
+    private static final String UPDATE_AUTO_DOWNLOAD="autoDownloadAppUpdates";
     private static final String BUFFER_INFO="Küçük arabellek yayını daha hızlı açar. Büyük arabellek bağlantı dalgalanmalarında daha fazla veri hazır tutar ve açılışı geciktirebilir.";
     private static final String WINDOW_INFO="Küçük ekranda görüntünün pencereye nasıl yerleşeceğini belirler.";
     private static final String DECODER_INFO="Donanım modları cihazın kod çözücülerini kullanır. Yazılım modları işlemciyi kullanır. Tünelleme, cihaz ve yayının desteğine bağlıdır.";
@@ -3078,7 +3961,8 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         int scrollPosition=focus!=null&&body!=null&&body.getParent() instanceof ScrollView scroll?scroll.getScrollY():0;
         startPage("Ayarlar",false);
         duringBack=section==CLOCK_SETTINGS?()->settingsDetail(3):()->settings(section);
-        body.addView(text(section==CLOCK_SETTINGS?"Saat":SETTING_NAMES[section],28,WHITE,true));gap(body,12);
+        if(phoneMode())studioHeader(section==CLOCK_SETTINGS?"Saat":SETTING_NAMES[section],duringBack);
+        else body.addView(text(section==CLOCK_SETTINGS?"Saat":SETTING_NAMES[section],28,WHITE,true));gap(body,12);
         switch(section){
             case 0 -> {
                 if(source!=null)body.addView(text(source.displayName()+
@@ -3128,6 +4012,25 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
                 settingAction(tr("Uyku Zamanlayıcısı")+"  ·  "+sleepLabel(),()->chooseSleepTimer(section)).setTag("sleepTimer");
             }
             case 3 -> {
+                settingChoice(section,"Sonraki bölümü oynat","autoNext",new String[]{"Kapalı","Açık"},0,"Aynı sezondaki sonraki bölüme geç.");
+                settingChoice(section,"Açılış sesi","introMute",new String[]{"Açık","Sessiz"},0,"Açılış videosunun sesi.");
+                settingChoice(section,"Odak rengi","ringColor",new String[]{"Altın","Turkuaz","Beyaz"},0,"Kumanda seçim çerçevesi.");
+                settingChoice(section,"Odak kalınlığı","ringWidth",new String[]{"İnce","Normal","Kalın"},1,"Kumanda seçim çerçevesi.");
+                settingChoice(section,"İddaa saydamlığı","scoreFade",new String[]{"%0","%10","%20","%30","%40","%50","%60","%70","%80","%90"},0,"Kartın saydamlığını ayarla.");
+                settingChoice(section,"İddaa boyutu","scoreSize",new String[]{"Küçük","Normal","Büyük"},1,"Skor kartının boyutu.");
+                settingChoice(section,"Skor yazısı","scoreFont",new String[]{"Küçük","Normal","Büyük"},1,"Maç bilgilerinin yazı boyutu.");
+                settingChoice(section,"Skor kaydırma hızı","scoreSpeed",new String[]{"Yavaş","Normal","Hızlı"},1,"Skorların kayma hızı.");
+                settingAction("İddaa konumunu sıfırla",()->{preferences.edit().remove("scoreX").remove("scoreY").apply();settingsDetail(section);});
+                settingChoice(section,"İddaa","showScores",new String[]{"Kapalı","Açık"},1,
+                    "Ana ekranda sabit. Diğer ekranlarda basılı tutup sürükle. Kumandada OK tuşunu basılı tut, yönlerle taşı, OK ile bırak. Geri iptal eder.");
+                settingChoice(section,"Borsa","showMarket",new String[]{"Kapalı","Açık"},1,"Ana ekranda borsa ve döviz bilgilerini gösterir.");
+                settingChoice(section,"Dikey logo boyutu","brandScale",new String[]{"Küçük","Normal","Büyük"},1,"Telefon ana ekranı");
+                settingChoice(section,"Üst menü boyutu","menuScale",new String[]{"Küçük","Normal","Büyük"},1,"Canlı TV, film ve dizi sekmeleri");
+                settingAction("Ana ekranı düzenle",this::customHome);
+                settingAction("Kısayol kartlarını sırala",this::orderTiles);
+                settingAction("Takımlarım ve gol uyarısı",this::clubs);
+                settingAction("Borsa takip listem",this::markets);
+                settingChoice(section,"Favori sırası","favOrder",new String[]{"Liste sırası","A → Z","Z → A","Ters liste"},0,"Favoriler her içerik türünde bu sırayla gösterilir.");
                 settingChoice(section,"Tema","themeIndex",THEMES,preferences.getBoolean("blueTheme",false)?1:0,"Gösterilen renkler ana ekran, üst menü, içerik listeleri ve oynatıcıda kullanılır.");
                 settingChoice(section,"Yazı Boyutu","textSize",SalonOptions.TEXT_SIZES,preferences.getBoolean("largeText",false)?3:2,"Menü ve oynatıcıdaki yazıların büyüklüğünü belirler.");
                 settingChoice(section,"Bilgi Paneli Süresi","infoDuration",new String[]{"1 sn","3 sn","5 sn","7 sn"},2,"Oynatma denetimlerinin ve bilgi panelinin ne kadar sonra saklanacağını belirler.");
@@ -3153,14 +4056,22 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
                 });
             }
             case 5 -> {
+                settingAction("Salon 5",this::salonHub);
+                settingAction(phoneMode()?"TV kumandası":"Telefonla kontrol",()->remote.open(phoneMode()));
                 settingAction("Cihaz Modu  ·  "+(phoneMode()?"Telefon":"TV"),()->chooseDeviceMode(false));
                 settingAction("Ekran Kayıtları",this::screenRecordings);
                 settingAction("Yerel Dosya Aç",this::pickFile);
                 settingAction("DNS Değiştir",this::chooseDns);
                 settingAction("Verileri Sil",this::confirmClearData);
+                settingAction("Performans ve açılış",this::performanceDialog);
                 settingAction("Uygulama Bilgisi",this::showAppInformation);
             }
             case 6 -> {
+                android.util.AtomicFile snapshot=new android.util.AtomicFile(new java.io.File(getNoBackupFilesDir(),"before-update.json"));
+                if(snapshot.getBaseFile().exists())settingAction("Güncelleme öncesi yedeği geri yükle",()->{
+                    try(var in=snapshot.openRead()){confirmRestore(SalonBackup.prepare(preferences,in));}
+                    catch(Exception error){Toast.makeText(this,"Yedek okunamadı.",Toast.LENGTH_LONG).show();}
+                });
                 settingAction("Uygulama Verilerini Kaydet",()->pickBackup(true));
                 settingAction("Uygulama Verilerini Geri Yükle",()->pickBackup(false));
             }
@@ -3168,7 +4079,15 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
                 if(appUpdate==null)appUpdate=new SalonUpdate(this);
                 body.addView(text("Kurulu sürüm  ·  "+installedVersion(),18,WHITE,true));
                 gap(body,10);
+                settingChoice(section,"Güncellemeyi Otomatik İndir",UPDATE_AUTO_DOWNLOAD,
+                    new String[]{"Kapalı","Açık"},1,
+                    "Açılışta uyumlu güncelleme indirilir. Kurulum için Android onayın gerekir.");
                 settingAction("Güncellemeyi Kontrol Et",appUpdate::check);
+                settingChoice(section,"Oynatıcı sürümlerini otomatik denetle","autoPlayerCheck",
+                    new String[]{"Kapalı","Açık"},0,
+                    "Açılışta günde bir kez kontrol edilir. Oynatıcılar imzalı uygulama güncellemesiyle yenilenir.");
+                settingAction("Oynatıcıları şimdi denetle",appUpdate::checkPlayers);
+                settingAction("Güncelleme geçmişi ve yenilikler",this::releaseHistory);
             }
         }
         settingAction("Geri",duringBack);
@@ -3233,7 +4152,36 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         if(current<0)current=step>0?-1:0;
         play(channels.get(Math.floorMod(current+step,channels.size())));
     }
-    @Override public boolean dispatchKeyEvent(android.view.KeyEvent event){
+    private ScoreOverlay overlay;
+    private boolean scoresEnabled(){return SalonOptions.option(preferences,"showScores",1,2)==1;}
+    private void showContent(View root,boolean movable){
+        if(overlay!=null)overlay.reset();
+        overlay=null;
+        setContentView(root);
+        if(movable)stadiumPanel();
+    }
+    @Override public void onWindowFocusChanged(boolean focused){
+        super.onWindowFocusChanged(focused);
+        if(!focused&&overlay!=null)overlay.reset();
+    }
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event){
+        if(overlay!=null && overlay.touch(event))return true;
+        return super.dispatchTouchEvent(event);
+    }
+    void cancelScoreTouch(android.view.MotionEvent event){super.dispatchTouchEvent(event);}
+    @Override public boolean dispatchKeyEvent(KeyEvent event){
+        if(overlay!=null&&overlay.key(event))return true;
+        return normalKey(event);
+    }
+    boolean normalKey(KeyEvent event){
+        if(source!=null&&limited==null&&event.getAction()==KeyEvent.ACTION_DOWN&&event.getRepeatCount()==0){
+            switch(event.getKeyCode()){
+                case KeyEvent.KEYCODE_PROG_RED,KeyEvent.KEYCODE_LAST_CHANNEL -> {lastLive();return true;}
+                case KeyEvent.KEYCODE_PROG_GREEN -> {zap();return true;}
+                case KeyEvent.KEYCODE_PROG_YELLOW -> {matchCenter();return true;}
+                case KeyEvent.KEYCODE_PROG_BLUE -> {salonHub();return true;}
+            }
+        }
         int key=event.getKeyCode();
         if(player!=null&&playing!=null){
             if(player.openChannelPanelWithOk(event)||player.navigateChannelPanel(event))return true;
@@ -3257,6 +4205,7 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
         return super.dispatchKeyEvent(event);
     }
     @Override public void onBackPressed(){
+        if(intro!=null){endIntro();return;}
         if(player!=null&&player.closeChannelPanel())return;
         if(duringBack!=null){Runnable back=duringBack;duringBack=null;back.run();}
         else if(source!=null&&!screen.equals("Anasayfa"))home();
@@ -3273,6 +4222,8 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
     @Override protected void onStart(){
         super.onStart();
         foreground=true;
+        int lock=preferences.getInt("limitedMode",0);if(lock!=0&&limited==null)restricted(lock==2);
+        if(intro==null&&appUpdate==null&&!opened)endIntro();
         timer.post(reminderCheck);
         schedulePlaylistRefresh();
         if(sleepUntil>0&&SystemClock.elapsedRealtime()>=sleepUntil)finishSleepTimer();
@@ -3284,12 +4235,16 @@ card.setOnFocusChangeListener((cardView,hasFocus)->cardView.animate().scaleX(has
     @Override public void onTrimMemory(int level){
         super.onTrimMemory(level);
         if(level>=android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)images.evictAll();
+        else if(level>=android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE)images.trimToSize(images.size()/2);
     }
     @Override public void onPictureInPictureModeChanged(boolean active, android.content.res.Configuration configuration){
         super.onPictureInPictureModeChanged(active,configuration);
         if(player!=null)player.pictureInPictureChanged(active);
     }
-    @Override protected void onStop(){super.onStop();if(multiScreen!=null)multiScreen.setSuspended(true);foreground=false;timer.removeCallbacks(reminderCheck);timer.removeCallbacks(playlistRefresh);if(reminderAlert!=null)reminderAlert.dismiss();releaseIntroSound();stopLivePreview();if(player!=null&&!isInPictureInPictureMode()){rememberPlayback();player.suspendForBackground();}}
-    @Override protected void onDestroy(){if(appUpdate!=null)appUpdate.close();closeMultiScreen();stopLivePreview();cancelMediaPreview();previewMetadata.shutdownNow();dashboardFeeds.shutdownNow();releaseIntroSound();release();timer.removeCallbacksAndMessages(null);network.shutdownNow();guideWorker.shutdownNow();artwork.shutdownNow();if(weatherLocation!=null)weatherLocation.close();super.onDestroy();}
+    private final SalonRemote remote=new SalonRemote(this);
+    @Override public void onLowMemory(){super.onLowMemory();images.evictAll();}
+    @Override protected void onStop(){if(lightMode())images.evictAll();remote.close();super.onStop();if(multiScreen!=null)multiScreen.setSuspended(true);foreground=false;timer.removeCallbacks(reminderCheck);timer.removeCallbacks(playlistRefresh);if(reminderAlert!=null)reminderAlert.dismiss();releaseIntroSound();stopLivePreview();if(player!=null&&!isInPictureInPictureMode()){rememberPlayback();player.suspendForBackground();}}
+    @Override protected void onDestroy(){remote.shutdown();if(appUpdate!=null)appUpdate.close();closeMultiScreen();stopLivePreview();cancelMediaPreview();previewMetadata.shutdownNow();dashboardFeeds.shutdownNow();releaseIntroSound();release();timer.removeCallbacksAndMessages(null);network.shutdownNow();guideWorker.shutdownNow();artwork.shutdownNow();if(weatherLocation!=null)weatherLocation.close();super.onDestroy();}
 }
+
 

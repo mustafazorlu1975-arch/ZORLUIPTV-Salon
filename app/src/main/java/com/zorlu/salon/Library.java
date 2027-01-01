@@ -13,8 +13,21 @@ final class Library {
     record Source(String address, String user, String password, String guide, String name,PlaylistOptions options) {
         Source(String address,String user,String password,String guide){this(address,user,password,guide,"");}
         Source(String address,String user,String password,String guide,String name){this(address,user,password,guide,name,PlaylistOptions.DEFAULTS);}
-        String displayName(){return name.isBlank()?(user.isBlank()?"M3U listesi":user):name;}
+        String displayName(){
+            if(!name.isBlank())return name.trim();
+            if(address.startsWith("content:"))return "Yerel M3U";
+            String type=user.isEmpty()?"M3U":"Xtream";
+            try{
+                String host=new URI(address).getHost();
+                if(host!=null&&!host.isEmpty())return type+" · "+host;
+            }catch(URISyntaxException ignored){}
+            return type+" listesi";
+        }
+        Source named(String value){return new Source(address,user,password,guide,value.trim(),options);}
         boolean sameAccount(Source other){return other!=null&&address.equals(other.address)&&user.equals(other.user);}
+        boolean sameConnection(Source other){
+            return sameAccount(other)&&password.equals(other.password)&&guide.equals(other.guide)&&Objects.equals(options,other.options);
+        }
         String defaultGuide(){
             return user.isEmpty()?"":Uri.parse(address).buildUpon().appendPath("xmltv.php")
                 .appendQueryParameter("username",user).appendQueryParameter("password",password).toString();
@@ -167,9 +180,14 @@ final class Library {
             return items.isEmpty()?null:new Catalog(items,header.optString("expires"),guides,header.has("guides")?header.optLong("updated",0):0);
         }catch(Exception e){return null;}
     }
-    static void writeCache(android.content.Context context,Source source,Catalog data){
-        writeSnapshot(context,source,data,false);
+    static void deleteCache(android.content.Context context,Source source){
+        snapshot(context,source,false).delete();
+        snapshot(context,source,true).delete();
+    }
+    static boolean writeCache(android.content.Context context,Source source,Catalog data){
+        if(!writeSnapshot(context,source,data,false))return false;
         writeLead(context,source,data);
+        return true;
     }
     static void writeLead(android.content.Context context,Source source,Catalog data){
         Map<String,Item> unique=new LinkedHashMap<>();
@@ -179,7 +197,7 @@ final class Library {
         }
         if(!unique.isEmpty())writeSnapshot(context,source,new Catalog(new ArrayList<>(unique.values()),data.expires(),data.guides(),data.updated()),true);
     }
-    private static void writeSnapshot(android.content.Context context,Source source,Catalog data,boolean lead){
+    private static boolean writeSnapshot(android.content.Context context,Source source,Catalog data,boolean lead){
         android.util.AtomicFile file=snapshot(context,source,lead);
         FileOutputStream out=null;
         try{
@@ -194,8 +212,8 @@ final class Library {
                     .put(item.archive()).put(item.archiveDays()).toString());
                 writer.newLine();
             }
-            writer.flush();file.finishWrite(out);
-        }catch(Exception failure){if(out!=null)file.failWrite(out);}
+            writer.flush();file.finishWrite(out);return true;
+        }catch(Exception failure){if(out!=null)file.failWrite(out);return false;}
     }
 
     record MediaDetails(String year,String duration,int seasons,String summary,String image,String cover,String trailer,

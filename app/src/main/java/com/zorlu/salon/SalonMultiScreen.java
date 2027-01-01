@@ -84,9 +84,9 @@ final class SalonMultiScreen {
     void setSuspended(boolean value){
         suspended=value;
         for(Tile tile:tiles){
-            if(tile.player!=null&&tile.surface!=null&&tile.surface.started){
-                if(value)tile.player.pause();else tile.player.play();
-            }
+            if(value){
+                if(tile.player!=null){if(tile.pending==null)tile.pending=tile.channel;tile.stop();}
+            }else if(!tile.stopping&&tile.player==null)tile.startPending();
         }
     }
     void close(){
@@ -135,7 +135,7 @@ final class SalonMultiScreen {
             else if(!stopping)startPending();
         }
         void startPending(){
-            if(closed||pending==null)return;
+            if(closed||suspended||stopping||pending==null)return;
             channel=pending;pending=null;
             status.setVisibility(View.VISIBLE);status.setText("Yayın açılıyor…");
             applyAudio();

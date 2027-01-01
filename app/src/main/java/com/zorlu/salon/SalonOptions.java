@@ -46,10 +46,11 @@ final class SalonOptions {
     }
     static int buffer(SharedPreferences preferences){return option(preferences,"bufferSize",2,BUFFERS.length);}
     static int vlcCache(int level,boolean live){return live?VLC_CACHE_MS[level]:VLC_CACHE_MS[level]*2;}
-    static DefaultLoadControl loadControl(int level){
+    static DefaultLoadControl loadControl(int level){return loadControl(level,false);}
+    static DefaultLoadControl loadControl(int level,boolean live){
         int max=MAX_BUFFER_MS[level];
         return new DefaultLoadControl.Builder()
-            .setBufferDurationsMs(max/2,max,VLC_CACHE_MS[level],VLC_CACHE_MS[level]*2)
+            .setBufferDurationsMs(max/2,max,live?Math.min(500,VLC_CACHE_MS[level]):VLC_CACHE_MS[level],VLC_CACHE_MS[level]*2)
             .setPrioritizeTimeOverSizeThresholds(level>=3).build();
     }
     static boolean tunneling(int decoder){return decoder==2||decoder==3;}
@@ -80,9 +81,9 @@ final class SalonOptions {
     }
     private static final class RequiredTunnelSelector extends DefaultTrackSelector {
         RequiredTunnelSelector(Context context){super(context);}
-        @Override protected ExoTrackSelection.Definition[] selectAllTracks(MappedTrackInfo info,
+        @Override protected void selectAllTracks(ExoTrackSelection.Definition[] tracks,MappedTrackInfo info,
             int[][][] supports,int[] adaptation,Parameters parameters) throws ExoPlaybackException {
-            ExoTrackSelection.Definition[] tracks=super.selectAllTracks(info,supports,adaptation,parameters);
+            super.selectAllTracks(tracks,info,supports,adaptation,parameters);
             boolean audio=false,video=false;
             for(int renderer=0;renderer<tracks.length;renderer++){
                 var selection=tracks[renderer];
@@ -97,7 +98,7 @@ final class SalonOptions {
                 if(type==androidx.media3.common.C.TRACK_TYPE_VIDEO)video=true;else audio=true;
             }
             if(!audio||!video)throw unsupportedTunnel();
-            return tracks;
+            return;
         }
         private ExoPlaybackException unsupportedTunnel(){
             return ExoPlaybackException.createForUnexpected(new IllegalStateException("Multimedya tünelleme desteklenmiyor"));
